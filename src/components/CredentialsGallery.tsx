@@ -2,6 +2,7 @@
 import { useRef, useState, useEffect } from "react";
 import { ArrowUpRight, X, Plus, Minus, Download } from "lucide-react";
 import RevealText from "./RevealText";
+import CardRail from "./CardRail";
 const certificates = [
   { file: "cmmi-level3", name: "CMMI — Maturity Level 3", category: "Process improvement", page: 25 },
   { file: "quality-management", name: "Quality Management System", category: "Quality compliance", page: 25 },
@@ -10,7 +11,7 @@ const certificates = [
   { file: "iso45001", name: "ISO 45001:2018", category: "Health & safety", page: 27 },
   { file: "rmc-capability", name: "RMC Capability Certification", category: "TÜV India", page: 27 },
 ];
-export default function CredentialsGallery() {
+export default function CredentialsGallery({ rail = false }: { rail?: boolean }) {
   const [selected, setSelected] = useState<number | null>(null);
   const [zoom, setZoom] = useState(1);
   const [naturalWidth, setNaturalWidth] = useState<number | null>(null);
@@ -47,8 +48,8 @@ export default function CredentialsGallery() {
           </dl>
         </div>
       </div>
-      <ul className="cred-grid">
-        {certificates.map((cert, i) => (
+      {(() => {
+        const cards = certificates.map((cert, i) => (
           <li key={cert.file}>
             <button className="cred-card" onClick={() => setSelected(i)}>
               <span className="cred-frame">
@@ -71,8 +72,15 @@ export default function CredentialsGallery() {
               <span className="cred-page">Corporate profile · page {cert.page}</span>
             </button>
           </li>
-        ))}
-      </ul>
+        ));
+        return rail ? (
+          <CardRail label="certificates" tone="dark" className="cred-rail">
+            {cards}
+          </CardRail>
+        ) : (
+          <ul className="cred-grid">{cards}</ul>
+        );
+      })()}
       <dialog
         className="certificate-dialog"
         aria-labelledby="certificate-title"

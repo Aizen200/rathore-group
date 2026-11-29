@@ -50,6 +50,7 @@ export default function Contact() {
               <a href={`mailto:${company.tenderEmail}`}>
                 {company.tenderEmail}
               </a>
+              <a href={`mailto:${company.hrEmail}`}>{company.hrEmail} (careers)</a>
             </span>
           </div>
           <div>
@@ -65,6 +66,13 @@ export default function Contact() {
               >
                 View on Google Maps <ArrowUpRight size={14} />
               </a>
+            </span>
+          </div>
+          <div>
+            <MapPin size={21} />
+            <span>
+              <small>CORRESPONDENCE ADDRESS</small>
+              <p>{company.corrAddress}</p>
             </span>
           </div>
         </div>

@@ -356,7 +356,7 @@ export default function ScrollJourney() {
           <source media="(max-width: 700px)" srcSet={`${heroVideo.mobile.poster}?v=${heroVideo.version}`} />
           <img
             src={`${heroVideo.desktop.poster}?v=${heroVideo.version}`}
-            alt="A highway taking shape from surveyed earthworks through grading and asphalt paving at sunrise, ending as a busy lit expressway at dusk; illustrative road construction footage"
+            alt="Drone footage: sunrise over farmland, an Indian four-lane highway, road construction from above, a highway through green hills and a city expressway"
             width="1920"
             height="1080"
             fetchPriority="high"
@@ -376,6 +376,7 @@ export default function ScrollJourney() {
         </>
         )}
         <div className="journey-shade" />
+        <div className="journey-grain" aria-hidden="true" />
         {loadState !== "ready" && (
           <div className="journey-load-status" role="status" aria-live="polite">
             <span>{loadState === "error" ? "This scene could not load." : "Loading scene…"}</span>

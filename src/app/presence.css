@@ -174,3 +174,11 @@
   .prs-routes path.is-active { animation: none; stroke-dashoffset: 0; }
   .prs-list button, .prs-list button::before, .prs-projects a { transition: none; }
 }
+
+/* "+N more" link under a region's first five projects */
+.prs-more {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  margin-top: 14px; font-size: 12px; color: var(--prs-cream);
+}
+.prs-more span { flex-shrink: 0; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--prs-gold); }
+.prs-more:hover span { color: #fff; }

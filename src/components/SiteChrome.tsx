@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ArrowUp, ChevronDown, Mail, Phone, X } from "lucide-react";
 import { company, projects } from "@/data/company";
+import { services, realEstate, investorGroups } from "@/data/legacy";
 import { usePathname } from "next/navigation";
 import RevealText from "./RevealText";
 
@@ -18,21 +19,72 @@ export function Logo({ small = false }: { small?: boolean }) {
     </Link>
   );
 }
-const projectStatuses = [
-  ["Completed", "/projects/#completed"],
-  ["Ongoing", "/projects/#ongoing"],
-] as const;
 /** Lets the projects page switch tabs when the dropdown is used on that same page. */
 function announceStatus(status: string) {
   window.dispatchEvent(new CustomEvent("project-status", { detail: status }));
 }
-const links = [
-  ["About", "/about/"],
-  ["Projects", "/projects/"],
-  ["Capabilities", "/capabilities/"],
-  ["Our presence", "/our-presence/"],
-  ["Leadership", "/leadership/"],
+type NavChild = { label: string; href: string; count?: number; status?: string };
+type NavItem = { key: string; label: string; href: string; children?: NavChild[] };
+const countOf = (s: string) => projects.filter((p) => p.status === s).length;
+/** Same top-level structure as the previous website: About, Services, Projects, Real estate, Clientele, Investors. */
+const navItems: NavItem[] = [
+  {
+    key: "about",
+    label: "About",
+    href: "/about/",
+    children: [
+      { label: "About us", href: "/about/" },
+      { label: "Leadership", href: "/leadership/" },
+      { label: "Our presence", href: "/our-presence/" },
+    ],
+  },
+  {
+    key: "services",
+    label: "Services",
+    href: "/services/",
+    children: [
+      { label: "All services", href: "/services/" },
+      { label: "Our capabilities", href: "/capabilities/" },
+      ...services.map((x) => ({ label: x.nav, href: `/services/${x.slug}/` })),
+    ],
+  },
+  {
+    key: "projects",
+    label: "Projects",
+    href: "/projects/",
+    children: [
+      { label: "Ongoing projects", href: "/projects/#ongoing", count: countOf("Ongoing"), status: "Ongoing" },
+      { label: "Completed projects", href: "/projects/#completed", count: countOf("Completed"), status: "Completed" },
+    ],
+  },
+  {
+    key: "real-estate",
+    label: "Real estate",
+    href: "/real-estate/residential/",
+    children: Object.values(realEstate).map((r) => ({
+      label: r.nav,
+      href: `/real-estate/${r.slug}/`,
+      count: r.items.length,
+    })),
+  },
+  { key: "clientele", label: "Clientele", href: "/clientele/" },
+  {
+    key: "investors",
+    label: "Investors",
+    href: "/investors/",
+    children: investorGroups.map((g) => ({ label: g.title, href: `/investors/#${g.id}`, count: g.docs.length })),
+  },
 ];
+/** Which top-level item a path belongs to. */
+function sectionOf(path: string) {
+  if (/^\/(about|leadership|our-presence)\//.test(path)) return "about";
+  if (/^\/(services|capabilities)\//.test(path)) return "services";
+  if (path.startsWith("/projects/")) return "projects";
+  if (path.startsWith("/real-estate/")) return "real-estate";
+  if (path.startsWith("/clientele/")) return "clientele";
+  if (path.startsWith("/investors/")) return "investors";
+  return null;
+}
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
@@ -96,12 +148,13 @@ export function Navbar() {
   }, []);
 
   // Sliding gold rule follows the hovered link, falling back to the active one.
-  const target = hovered ?? active;
+  const activeKey = sectionOf(active.endsWith("/") ? active : `${active}/`);
+  const target = hovered ?? activeKey;
   useEffect(() => {
     const nav = navRef.current;
-    const link = nav?.querySelector<HTMLElement>(
-      `[data-href="${norm(target)}"]`,
-    );
+    const link = target
+      ? nav?.querySelector<HTMLElement>(`[data-key="${target}"]`)
+      : null;
     if (!nav || !link) return setPill(null);
     setPill({ left: link.offsetLeft, width: link.offsetWidth });
   }, [target, scrolled]);
@@ -164,58 +217,59 @@ export function Navbar() {
                     : { opacity: 0 }
                 }
               />
-              {links.map(([label, href]) => {
-                const current = norm(active) === norm(href);
-                const lit = norm(target) === norm(href);
-                if (href === "/projects/")
+              {navItems.map((item) => {
+                const current = activeKey === item.key;
+                const lit = target === item.key;
+                const link = (
+                  <Link
+                    href={item.href}
+                    className={lit ? "is-lit" : undefined}
+                    aria-current={current ? "page" : undefined}
+                    aria-haspopup={item.children ? "true" : undefined}
+                    onFocus={() => setHovered(item.key)}
+                    onBlur={() => setHovered(null)}
+                  >
+                    {item.label}
+                    {item.children && (
+                      <ChevronDown className="hdr-dd-caret" size={13} strokeWidth={2} />
+                    )}
+                  </Link>
+                );
+                if (!item.children)
                   return (
                     <span
-                      key={href}
-                      className="hdr-dd"
-                      data-href={norm(href)}
-                      onMouseEnter={() => setHovered(href)}
+                      key={item.key}
+                      className="hdr-dd hdr-dd--plain"
+                      data-key={item.key}
+                      onMouseEnter={() => setHovered(item.key)}
                     >
-                      <Link
-                        href={href}
-                        className={lit ? "is-lit" : undefined}
-                        aria-current={current ? "page" : undefined}
-                        aria-haspopup="true"
-                        onFocus={() => setHovered(href)}
-                        onBlur={() => setHovered(null)}
-                      >
-                        {label}
-                        <ChevronDown className="hdr-dd-caret" size={13} strokeWidth={2} />
-                      </Link>
-                      <span className="hdr-dd-menu" role="menu">
-                        {projectStatuses.map(([s, url]) => (
-                          <Link
-                            key={s}
-                            href={url}
-                            role="menuitem"
-                            onClick={() => announceStatus(s)}
-                          >
-                            <span>{s} projects</span>
-                            <em>
-                              {String(projects.filter((p) => p.status === s).length).padStart(2, "0")}
-                            </em>
-                          </Link>
-                        ))}
-                      </span>
+                      {link}
                     </span>
                   );
                 return (
-                  <Link
-                    key={href}
-                    href={href}
-                    data-href={norm(href)}
-                    className={lit ? "is-lit" : undefined}
-                    aria-current={current ? "page" : undefined}
-                    onMouseEnter={() => setHovered(href)}
-                    onFocus={() => setHovered(href)}
-                    onBlur={() => setHovered(null)}
+                  <span
+                    key={item.key}
+                    className="hdr-dd"
+                    data-key={item.key}
+                    onMouseEnter={() => setHovered(item.key)}
                   >
-                    {label}
-                  </Link>
+                    {link}
+                    <span className="hdr-dd-menu" role="menu">
+                      {item.children.map((c) => (
+                        <Link
+                          key={c.href}
+                          href={c.href}
+                          role="menuitem"
+                          onClick={c.status ? () => announceStatus(c.status!) : undefined}
+                        >
+                          <span>{c.label}</span>
+                          {c.count !== undefined && (
+                            <em>{String(c.count).padStart(2, "0")}</em>
+                          )}
+                        </Link>
+                      ))}
+                    </span>
+                  </span>
                 );
               })}
             </nav>
@@ -261,41 +315,45 @@ export function Navbar() {
           </button>
         </div>
         <nav aria-label="Mobile navigation" className="hdr-menu-nav">
-          {[["Home", "/"], ...links, ["Contact", "/contact/"]].map(
-            ([label, href], i) => [
-              <Link
-                key={href}
-                href={href}
-                onClick={closeMenu}
-                style={{ animationDelay: `${0.08 + i * 0.05}s` }}
-                aria-current={norm(active) === norm(href) ? "page" : undefined}
+          {[
+            { key: "home", label: "Home", href: "/" } as NavItem,
+            ...navItems,
+            { key: "contact", label: "Contact", href: "/contact/" } as NavItem,
+          ].map((item, i) => [
+            <Link
+              key={item.key}
+              href={item.href}
+              onClick={closeMenu}
+              style={{ animationDelay: `${0.08 + i * 0.05}s` }}
+              aria-current={
+                (item.key === "home" ? active === "/" : activeKey === item.key) ? "page" : undefined
+              }
+            >
+              <span>{String(i + 1).padStart(2, "0")}</span>
+              {item.label}
+              <ArrowUpRight size={22} />
+            </Link>,
+            item.children && (
+              <div
+                key={`${item.key}-sub`}
+                className="hdr-menu-sub"
+                style={{ animationDelay: `${0.1 + i * 0.05}s` }}
               >
-                <span>{String(i + 1).padStart(2, "0")}</span>
-                {label}
-                <ArrowUpRight size={22} />
-              </Link>,
-              href === "/projects/" && (
-                <div
-                  key="project-status"
-                  className="hdr-menu-sub"
-                  style={{ animationDelay: `${0.1 + i * 0.05}s` }}
-                >
-                  {projectStatuses.map(([s, url]) => (
-                    <Link
-                      key={s}
-                      href={url}
-                      onClick={() => {
-                        announceStatus(s);
-                        closeMenu();
-                      }}
-                    >
-                      {s}
-                    </Link>
-                  ))}
-                </div>
-              ),
-            ],
-          )}
+                {item.children.map((c) => (
+                  <Link
+                    key={c.href}
+                    href={c.href}
+                    onClick={() => {
+                      if (c.status) announceStatus(c.status);
+                      closeMenu();
+                    }}
+                  >
+                    {c.label}
+                  </Link>
+                ))}
+              </div>
+            ),
+          ])}
         </nav>
         <div className="hdr-menu-foot">
           <a href={`tel:${company.phone.replace(/[^0-9+]/g, "")}`}>
@@ -343,18 +401,19 @@ export function Footer() {
         </div>
         <div>
           <h3 className="footer-nav-title">Explore</h3>
-          {links.map(([label, href]) => (
-            <Link key={href} href={href}>
-              {label}
+          {navItems.map((item) => (
+            <Link key={item.key} href={item.href}>
+              {item.label}
             </Link>
           ))}
         </div>
         <div>
-          <h3 className="footer-nav-title">Capabilities</h3>
-          <Link href="/capabilities/#buildings">Buildings</Link>
-          <Link href="/capabilities/#roads">Roads & transportation</Link>
-          <Link href="/capabilities/#water">Water infrastructure</Link>
-          <Link href="/capabilities/#waste">Waste & renewables</Link>
+          <h3 className="footer-nav-title">Services</h3>
+          {services.map((x) => (
+            <Link key={x.slug} href={`/services/${x.slug}/`}>
+              {x.nav}
+            </Link>
+          ))}
         </div>
         <div>
           <h3 className="footer-nav-title">Get in touch</h3>
@@ -362,7 +421,17 @@ export function Footer() {
           <a href="tel:+912228958787">+91 22 2895 8787</a>
           <a href={`mailto:${company.email}`}>{company.email}</a>
           <a href={`mailto:${company.tenderEmail}`}>{company.tenderEmail}</a>
-          <p className="footer-address">{company.address}</p>
+          <a href={`mailto:${company.hrEmail}`}>{company.hrEmail} (careers)</a>
+          <p className="footer-address">
+            <strong>Registered office</strong>
+            <br />
+            {company.address}
+          </p>
+          <p className="footer-address">
+            <strong>Correspondence</strong>
+            <br />
+            {company.corrAddress}
+          </p>
         </div>
       </div>
       <div className="footer-bottom">

@@ -143,10 +143,12 @@
 }
 .hdr-nav .hdr-dd-menu a:hover, .hdr-nav .hdr-dd-menu a:focus-visible { background: #c5a55a1f; color: #f6d98f; outline: none; }
 .hdr-nav:hover .hdr-dd-menu a { opacity: 1; }
+.hdr-nav .hdr-dd-menu a span { white-space: nowrap; }
+@media (max-width: 1280px) { .hdr-nav a { padding: 0 clamp(9px, 0.9vw, 14px); letter-spacing: .16em; } }
 
 /* Mobile menu: status links under Projects */
 .hdr-menu-sub {
-  display: flex; gap: 10px; padding: 0 0 14px 34px;
+  display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 14px 34px;
   opacity: 0; transform: translateY(14px);
   animation: hdrRise .55s cubic-bezier(.2,.8,.2,1) forwards;
 }

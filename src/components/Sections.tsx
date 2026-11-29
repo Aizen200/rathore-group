@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import PresenceMap from "./PresenceMap";
 import {
@@ -23,6 +23,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import CredentialsGallery from "./CredentialsGallery";
+import CardRail from "./CardRail";
 import RevealText from "./RevealText";
 import {
   capabilities,
@@ -41,6 +42,17 @@ const sectorImages: Record<string, string> = {
   "Electrical & technology": "/images/banner1.webp",
   "Renewable energy": "/images/buildings.webp",
 };
+/** True inside <HomeScope>: home-only eyebrows and the compact homepage layout. */
+const HomeContext = createContext(false);
+export const useIsHome = () => useContext(HomeContext);
+export function HomeScope({ children }: { children: React.ReactNode }) {
+  return (
+    <HomeContext.Provider value>
+      <div className="home-page">{children}</div>
+    </HomeContext.Provider>
+  );
+}
+/** Small eyebrow above a section heading, on every page (styled in site-consistency.css). */
 export function SectionLabel({
   children,
   number,
@@ -48,15 +60,19 @@ export function SectionLabel({
   children: React.ReactNode;
   number?: string;
 }) {
-  // Section labels (small eyebrows above headings) are no longer shown on the site.
-  void children;
   void number;
-  return null;
+  return (
+    <p className="home-eyebrow">
+      <i aria-hidden="true" />
+      {children}
+    </p>
+  );
 }
 export function AboutSection({ full = false }: { full?: boolean }) {
   return (
     <section className="about-section story-section section-pad" id="about">
       <div className="container">
+        <SectionLabel>Who we are</SectionLabel>
         <div className="story-head">
           <div className="story-title">
             <RevealText as="h2">
@@ -66,9 +82,11 @@ export function AboutSection({ full = false }: { full?: boolean }) {
             </RevealText>
           </div>
           <div className="story-intro">
-            <p className="story-lead">
-              Built with purpose. Defined by the things that last.
-            </p>
+            {full && (
+              <p className="story-lead">
+                Built with purpose. Defined by the things that last.
+              </p>
+            )}
             <p>
               Established in 1994 and headquartered in Mumbai, R & B Infra
               Project Limited delivers civil, mechanical and electrical
@@ -87,97 +105,149 @@ export function AboutSection({ full = false }: { full?: boolean }) {
           </div>
         </div>
 
-        <div className="story-mosaic">
-          <figure className="story-photo story-photo-main">
-            <img
-              src="/images/projects/sirohi-medical-college.webp"
-              alt="Medical College at Sirohi, photograph from the 2026 corporate profile"
-              loading="lazy"
-              width="900"
-              height="1100"
-            />
-            <figcaption>
-              <span>FEATURED PROJECT</span>
-              <strong>Medical College</strong>
-              <em>
-                <MapPin size={13} /> Sirohi, Rajasthan
-              </em>
-            </figcaption>
-          </figure>
+        {full ? (
+          <>
+          <div className="story-feature">
+            <figure className="story-photo story-photo-main">
+              <img
+                src="/images/projects/sirohi-medical-college.webp"
+                alt="Medical College at Sirohi, photograph from the 2026 corporate profile"
+                loading="lazy"
+                width="800"
+                height="365"
+              />
+              <figcaption>
+                <span>FEATURED PROJECT</span>
+                <strong>Medical College</strong>
+                <em>
+                  <MapPin size={13} /> Sirohi, Rajasthan
+                </em>
+              </figcaption>
+            </figure>
 
-          <div className="story-legacy">
-            <div className="story-legacy-top">
-              <span>EST.</span>
-              <span>1994</span>
-            </div>
-            <strong>
-              30<sup>+</sup>
-            </strong>
-            <p>Years of building trust across India</p>
-            <div className="story-legacy-rule" />
-            <ul>
-              <li>Civil</li>
-              <li>Mechanical</li>
-              <li>Electrical</li>
-            </ul>
+            <aside className="story-legacy" aria-label="Rathore Group at a glance">
+              <div className="story-legacy-top">
+                <span>EST. 1994</span>
+                <span>MUMBAI, INDIA</span>
+              </div>
+              <div className="story-legacy-figure">
+                <strong>
+                  30<sup>+</sup>
+                </strong>
+                <p>Years of building trust across India</p>
+              </div>
+              <ul className="story-legacy-facts">
+                {[
+                  { icon: Building2, value: "Mumbai", label: "Headquarters" },
+                  { icon: Route, value: "Pan-India", label: "Project footprint" },
+                  { icon: Waves, value: "Water & roads", label: "Core infrastructure" },
+                  { icon: Recycle, value: "Waste-to-energy", label: "New frontiers" },
+                ].map((f) => (
+                  <li key={f.label}>
+                    <f.icon size={18} strokeWidth={1.5} aria-hidden="true" />
+                    <strong>{f.value}</strong>
+                    <span>{f.label}</span>
+                  </li>
+                ))}
+              </ul>
+              <ul className="story-disciplines" aria-label="Engineering disciplines">
+                <li>Civil</li>
+                <li>Mechanical</li>
+                <li>Electrical</li>
+              </ul>
+            </aside>
           </div>
 
-          <figure className="story-photo story-photo-side">
-            <img
-              src="/images/projects/pangong-road.webp"
-              alt="Lukung–Chartse road in Ladakh"
-              loading="lazy"
-              width="700"
-              height="500"
-            />
-            <figcaption>
-              <span>ROADS</span>
-              <strong>Lukung–Chartse, Ladakh</strong>
-            </figcaption>
-          </figure>
-        </div>
-
-        <ul className="story-facts">
-          {[
-            { icon: Building2, value: "Mumbai", label: "Headquarters" },
-            { icon: Route, value: "Pan-India", label: "Project footprint" },
-            { icon: Waves, value: "Water & roads", label: "Core infrastructure" },
-            { icon: Recycle, value: "Waste-to-energy", label: "New frontiers" },
-          ].map((f) => (
-            <li key={f.label}>
-              <f.icon size={22} strokeWidth={1.4} aria-hidden="true" />
-              <div>
-                <strong>{f.value}</strong>
-                <span>{f.label}</span>
+          <div className="story-vm">
+            <figure className="story-photo story-photo-side">
+              <img
+                src="/images/projects/pangong-road.webp"
+                alt="Lukung–Chartse road in Ladakh"
+                loading="lazy"
+                width="640"
+                height="286"
+              />
+              <figcaption>
+                <span>ROADS</span>
+                <strong>Lukung–Chartse, Ladakh</strong>
+              </figcaption>
+            </figure>
+            <article className="story-vm-card story-vm-dark">
+              <span className="story-vm-label">Our vision</span>
+              <RevealText as="h3">
+                A larger vision.
+                <br />A lasting difference.
+              </RevealText>
+              <p>
+                To become a preeminent Indian conglomerate across infrastructure,
+                civil construction, solid waste management, storm water drainage
+                and related sectors.
+              </p>
+            </article>
+            <article className="story-vm-card">
+              <span className="story-vm-label">Our mission</span>
+              <RevealText as="h3">
+                Quality in every detail.
+                <br />
+                Purpose in every project.
+              </RevealText>
+              <p>
+                To deliver quality services, maintain efficiency and establish a
+                strong presence across the globe.
+              </p>
+            </article>
+          </div>
+          </>
+        ) : (
+          <div className="story-compact">
+            <figure className="story-photo story-compact-photo">
+              <img
+                src="/images/projects/sirohi-medical-college.webp"
+                alt="Medical College at Sirohi, photograph from the 2026 corporate profile"
+                loading="lazy"
+                width="800"
+                height="365"
+              />
+              <div className="story-compact-badge">
+                <strong>
+                  30<sup>+</sup>
+                </strong>
+                <span>
+                  Years of building trust
+                  <em>Est. 1994 · Mumbai</em>
+                </span>
               </div>
-            </li>
-          ))}
-        </ul>
-
-        <div className="story-vm">
-          <article className="story-vm-card story-vm-dark">
-            <RevealText as="h3">
-              A larger vision.
-              <br />A lasting difference.
-            </RevealText>
-            <p>
-              To become a preeminent Indian conglomerate across infrastructure,
-              civil construction, solid waste management, storm water drainage
-              and related sectors.
-            </p>
-          </article>
-          <article className="story-vm-card">
-            <RevealText as="h3">
-              Quality in every detail.
-              <br />
-              Purpose in every project.
-            </RevealText>
-            <p>
-              To deliver quality services, maintain efficiency and establish a
-              strong presence across the globe.
-            </p>
-          </article>
-        </div>
+              <figcaption>
+                <span>FEATURED PROJECT</span>
+                <strong>Medical College, Sirohi</strong>
+              </figcaption>
+            </figure>
+            <article className="story-compact-card story-compact-card--sand">
+              <span className="story-vm-label">Our vision</span>
+              <h3>
+                A larger vision.
+                <br />A lasting difference.
+              </h3>
+              <p>
+                To become a preeminent Indian conglomerate across
+                infrastructure, civil construction, solid waste management,
+                storm water drainage and related sectors.
+              </p>
+            </article>
+            <article className="story-compact-card">
+              <span className="story-vm-label">Our mission</span>
+              <h3>
+                Quality in every detail.
+                <br />
+                Purpose in every project.
+              </h3>
+              <p>
+                To deliver quality services, maintain efficiency and establish
+                a strong presence across the globe.
+              </p>
+            </article>
+          </div>
+        )}
         {full && (
           <div className="history-line">
             <span className="eyebrow">OUR JOURNEY</span>
@@ -258,11 +328,49 @@ export function CapabilitiesSection({ full = false }: { full?: boolean }) {
             Built for life.<br />
             <span className="serif-accent">Engineered to last.</span>
           </RevealText>
-          <div className="expertise-intro">
-            <p>From the places we gather to the systems we depend on. We build the infrastructure that moves everyday life forward.</p>
-          </div>
+          {full && (
+            <div className="expertise-intro">
+              <p>From the places we gather to the systems we depend on. We build the infrastructure that moves everyday life forward.</p>
+            </div>
+          )}
         </div>
 
+        {!full && (
+          <CardRail label="capabilities" className="cap-rail">
+            {capabilities.map((item, i) => {
+              const Icon = icons[i];
+              const project = capabilityProjects[i];
+              return (
+                <li key={item.id}>
+                  <article className="cap-card">
+                    <figure>
+                      <img src={project.image} alt={`${project.title}, ${project.location}`} loading="lazy" width="1000" height="850" />
+                      <figcaption>
+                        <MapPin size={12} aria-hidden="true" />
+                        {project.title}, {project.location}
+                      </figcaption>
+                    </figure>
+                    <div className="cap-card-body">
+                      <div className="cap-card-top">
+                        <Icon size={20} strokeWidth={1.5} aria-hidden="true" />
+                        <span>{item.number}</span>
+                      </div>
+                      <h3>{item.title}</h3>
+                      <p className="cap-card-subtitle">{item.subtitle}</p>
+                      <ul>
+                        {item.items.map((entry) => <li key={entry}>{entry}</li>)}
+                      </ul>
+                      <Link href={`/capabilities/#${item.id}`} className="cap-card-link">
+                        Explore this capability <ArrowUpRight size={16} aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </article>
+                </li>
+              );
+            })}
+          </CardRail>
+        )}
+        {full && (
         <div className="expertise-process">
           <div className="expertise-media" aria-hidden="true">
             {capabilityProjects.map((project, i) => (
@@ -323,6 +431,7 @@ export function CapabilitiesSection({ full = false }: { full?: boolean }) {
             })}
           </ol>
         </div>
+        )}
         {full && (
           <div className="capability-all">
             {capabilities.map((c, i) => {
@@ -564,15 +673,74 @@ export function ProjectShowcase({ full = false }: { full?: boolean }) {
     setStatus(s);
     track.current?.scrollTo({ left: 0, behavior: "instant" });
   }
+  // Homepage: the rail drifts at a constant speed and loops (the cards are rendered twice).
+  // It pauses on hover, focus, touch and drag, and for a moment after the arrows are used.
+  const autoHold = useRef(0);
+  useEffect(() => {
+    const el = track.current;
+    if (full || !el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const SPEED = 38; // px per second
+    let raf = 0;
+    let last = performance.now();
+    let hovering = false;
+    let visible = true;
+    let pos = el.scrollLeft;
+    const loopWidth = () => {
+      const cards = el.querySelectorAll<HTMLElement>(":scope > .project-card");
+      const half = cards.length / 2;
+      return half >= 1 ? cards[half].offsetLeft - cards[0].offsetLeft : 0;
+    };
+    const tick = (now: number) => {
+      const dt = Math.min(64, now - last) / 1000;
+      last = now;
+      const held = hovering || !visible || document.hidden || now < autoHold.current || el.classList.contains("is-dragging");
+      if (held) pos = el.scrollLeft;
+      else {
+        if (Math.abs(el.scrollLeft - pos) > 2) pos = el.scrollLeft; // someone scrolled it by hand
+        const w = loopWidth();
+        pos += SPEED * dt;
+        if (w > 0 && pos >= w) pos -= w;
+        el.scrollLeft = pos;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    const hold = (ms: number) => { autoHold.current = performance.now() + ms; };
+    const enter = () => { hovering = true; };
+    const leave = () => { hovering = false; };
+    const touch = () => hold(2500);
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
+    io.observe(el);
+    el.addEventListener("pointerenter", enter);
+    el.addEventListener("pointerleave", leave);
+    el.addEventListener("focusin", enter);
+    el.addEventListener("focusout", leave);
+    el.addEventListener("touchstart", touch, { passive: true });
+    el.addEventListener("wheel", touch, { passive: true });
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      el.removeEventListener("pointerenter", enter);
+      el.removeEventListener("pointerleave", leave);
+      el.removeEventListener("focusin", enter);
+      el.removeEventListener("focusout", leave);
+      el.removeEventListener("touchstart", touch);
+      el.removeEventListener("wheel", touch);
+    };
+  }, [full, status]);
   function moveProjects(direction: number) {
     const element = track.current;
     if (!element) return;
+    autoHold.current = performance.now() + 2500;
     navigationTarget.current = scrollProjectTrack(
       element, direction, navigationTarget.current ?? element.scrollLeft,
     );
   }
   return (
-    <section className="projects-section section-pad" id="projects">
+    <section
+      className={`projects-section section-pad${full ? "" : " projects-section--home"}`}
+      id="projects"
+    >
       <div className="container">
         <SectionLabel number="03 / PROOF IN EVERY PROJECT">
           SELECTED WORK
@@ -584,11 +752,12 @@ export function ProjectShowcase({ full = false }: { full?: boolean }) {
             <span className="serif-accent">what matters.</span>
           </RevealText>
           <div>
-            <p>
-              From critical public infrastructure to urban development,
-              <br />
-              our work creates value that outlasts the build.
-            </p>
+            {full && (
+              <p>
+                From critical public infrastructure to urban development,
+                our work creates value that outlasts the build.
+              </p>
+            )}
             {!full && (
               <Link href="/projects/" className="underlined-link">
                 View all projects <ArrowUpRight size={17} />
@@ -659,11 +828,16 @@ export function ProjectShowcase({ full = false }: { full?: boolean }) {
           }
         }}
       >
-        {(full ? filtered : filtered.slice(0, 12)).map((p) => (
+        {(full
+          ? filtered.map((p) => ({ p, copy: false }))
+          : [...filtered.slice(0, 12).map((p) => ({ p, copy: false })), ...filtered.slice(0, 12).map((p) => ({ p, copy: true }))]
+        ).map(({ p, copy }) => (
           <button
             className="project-card"
-            key={p.slug}
+            key={copy ? `${p.slug}-loop` : p.slug}
             onClick={() => setSelected(p)}
+            aria-hidden={copy || undefined}
+            inert={copy || undefined}
           >
             <div className="project-image">
               <img
@@ -773,6 +947,7 @@ const regions = [
   },
 ];
 export function PresenceSection() {
+  const home = useIsHome();
   const [active, setActive] = useState(0);
   const region = regions[active];
   const list = projects.filter((p) => p.state === region.name);
@@ -789,6 +964,7 @@ export function PresenceSection() {
       aria-labelledby="presence-heading"
     >
       <div className="container">
+        <SectionLabel>Our presence</SectionLabel>
         <div className="prs-head">
           <RevealText as="h2" id="presence-heading">
             Many landscapes.
@@ -796,10 +972,12 @@ export function PresenceSection() {
             <span className="serif-accent">One purpose.</span>
           </RevealText>
           <div className="prs-intro">
-            <p>
-              From growing cities to demanding terrain, we bring engineering
-              expertise where it matters.
-            </p>
+            {!home && (
+              <p>
+                From growing cities to demanding terrain, we bring engineering
+                expertise where it matters.
+              </p>
+            )}
             <dl className="prs-stats">
               <div>
                 <dt>{regions.length}</dt>
@@ -877,7 +1055,7 @@ export function PresenceSection() {
                   </p>
                 ) : (
                   <ul className="prs-projects">
-                    {list.map((p) => (
+                    {list.slice(0, 5).map((p) => (
                       <li key={p.slug}>
                         <Link href={`/projects/${p.slug}/`}>
                           <span>{p.title}</span>
@@ -887,6 +1065,14 @@ export function PresenceSection() {
                       </li>
                     ))}
                   </ul>
+                )}
+                {list.length > 5 && (
+                  <Link href="/projects/" className="prs-more">
+                    +{list.length - 5} more projects in {region.name}
+                    <span>
+                      View all projects <ArrowUpRight size={14} aria-hidden="true" />
+                    </span>
+                  </Link>
                 )}
               </div>
               <small className="prs-disclaimer">
@@ -1018,7 +1204,10 @@ export function EquipmentSection() {
 }
 export function LeadershipSection({ full = false }: { full?: boolean }) {
   return (
-    <section className="leadership-section section-pad" id="leadership">
+    <section
+      className={`leadership-section section-pad${full ? "" : " leadership-section--compact"}`}
+      id="leadership"
+    >
       <div className="container">
         <SectionLabel number="05 / THE PEOPLE BEHIND THE PURPOSE">
           OUR LEADERSHIP
@@ -1029,30 +1218,60 @@ export function LeadershipSection({ full = false }: { full?: boolean }) {
             <br />
             <span className="serif-accent">the future.</span>
           </RevealText>
-          {!full && (
-            <Link href="/leadership/" className="underlined-link">
-              Meet our leadership <ArrowUpRight size={17} />
-            </Link>
+          {full ? null : (
+            <div>
+              <Link href="/leadership/" className="underlined-link">
+                Meet our leadership <ArrowUpRight size={17} />
+              </Link>
+            </div>
           )}
         </div>
-        <div className="leadership-portraits">
-          {leadership.map((leader, i) => (
-            <article key={leader.name}>
-              <div className="leader-portrait">
-                <img
-                  src={leader.photo}
-                  alt={leader.name}
-                  loading="lazy"
-                  width="500"
-                  height="650"
-                />
-              </div>
-              <RevealText as="h3">{leader.name}</RevealText>
-              <span className="leader-role">{leader.role}</span>
-              {full && <p>{leader.note}</p>}
-            </article>
-          ))}
-        </div>
+        {full ? (
+          <div className="leadership-portraits">
+            {leadership.map((leader) => (
+              <article key={leader.name}>
+                <div className="leader-portrait">
+                  <img
+                    src={leader.photo}
+                    alt={leader.name}
+                    loading="lazy"
+                    width="500"
+                    height="650"
+                  />
+                </div>
+                <RevealText as="h3">{leader.name}</RevealText>
+                <span className="leader-role">{leader.role}</span>
+                <p>{leader.note}</p>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="leader-board">
+            {leadership.map((leader, i) => (
+              <article className="leader-card" key={leader.name}>
+                <div className="leader-portrait">
+                  <img
+                    src={leader.photo}
+                    alt={leader.name}
+                    loading="lazy"
+                    width="160"
+                    height="200"
+                  />
+                </div>
+                <div className="leader-card-body">
+                  <span className="leader-card-index" aria-hidden="true">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="leader-role">{leader.role}</span>
+                  <h3>{leader.name}</h3>
+                  <Link href="/leadership/" className="leader-card-link">
+                    View profile <ArrowUpRight size={14} aria-hidden="true" />
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
@@ -1086,7 +1305,7 @@ export function GroupSection() {
     </section>
   );
 }
-export function TrustSection() {
+export function TrustSection({ compact = false }: { compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const clientGroups: { label: string; note: string; items: [string, string][] }[] = [
     {
@@ -1158,29 +1377,56 @@ export function TrustSection() {
             to deliver essential infrastructure.
           </p>
         </div>
+        {compact ? (
+          <div className="trust-marquee" aria-label="Our clients">
+            {[0, 1].map((r) => {
+              const all = clientGroups.flatMap((g) => g.items);
+              const half = Math.ceil(all.length / 2);
+              const row = r ? all.slice(half) : all.slice(0, half);
+              return (
+                <div className={`cm-row${r ? " cm-row--reverse" : ""}`} key={r}>
+                  <ul className="cm-track">
+                    {[...row, ...row].map(([src, name], i) => (
+                      <li key={`${name}-${i}`} aria-hidden={i >= row.length || undefined}>
+                        <div className="trust-chip">
+                          <img src={src} alt="" decoding="async" draggable={false} />
+                          <span>{name}</span>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+            <Link href="/clientele/" className="underlined-link trust-all">
+              View all clients <ArrowUpRight size={17} />
+            </Link>
+          </div>
+        ) : (
         <div className="trust-roster">
-          {clientGroups.map((group, g) => (
-            <div className="trust-group" key={group.label}>
-              <div className="trust-group-head">
-                <span className="trust-group-label">{group.label}</span>
-                <span className="trust-group-note">{group.note}</span>
+            {clientGroups.map((group, g) => (
+              <div className="trust-group" key={group.label}>
+                <div className="trust-group-head">
+                  <span className="trust-group-label">{group.label}</span>
+                  <span className="trust-group-note">{group.note}</span>
+                </div>
+                <ul className="trust-grid">
+                  {group.items.map(([src, name], i) => (
+                    <li className="trust-card" key={name}>
+                      <span className="trust-index">
+                        {String(clientGroups.slice(0, g).reduce((n, x) => n + x.items.length, 0) + i + 1).padStart(2, "0")}
+                      </span>
+                      <div className="trust-logo">
+                        <img src={src} alt="" width="110" height="110" loading="lazy" />
+                      </div>
+                      <span className="trust-name">{name}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <ul className="trust-grid">
-                {group.items.map(([src, name], i) => (
-                  <li className="trust-card" key={name}>
-                    <span className="trust-index">
-                      {String(clientGroups.slice(0, g).reduce((n, x) => n + x.items.length, 0) + i + 1).padStart(2, "0")}
-                    </span>
-                    <div className="trust-logo">
-                      <img src={src} alt="" width="110" height="110" loading="lazy" />
-                    </div>
-                    <span className="trust-name">{name}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
         <div className="registration-block">
           <button onClick={() => setOpen(!open)} aria-expanded={open}>
             <span>Registrations & government affiliations</span>
@@ -1203,12 +1449,13 @@ export function TrustSection() {
             </>
           )}
         </div>
-        <CredentialsGallery />
+        <CredentialsGallery rail={compact} />
       </div>
     </section>
   );
 }
 export function ResponsibilitySection() {
+  const home = useIsHome();
   return (
     <section className="responsibility-section section-pad">
       <div className="container">
@@ -1220,10 +1467,12 @@ export function ResponsibilitySection() {
               <br />
               <span className="serif-accent">Starts with care.</span>
             </RevealText>
-            <p>
-              Our responsibilities extend beyond the structures we build—to our
-              people, our communities and the environment.
-            </p>
+            {!home && (
+              <p>
+                Our responsibilities extend beyond the structures we build—to
+                our people, our communities and the environment.
+              </p>
+            )}
             <Link className="underlined-link" href="/contact/">
               Start a conversation <ArrowUpRight size={17} />
             </Link>
@@ -1264,6 +1513,7 @@ export function FinalCTA() {
       />
       <div className="final-cta-shade" />
       <div className="container">
+        <SectionLabel>Work with us</SectionLabel>
         <RevealText as="h2">
           Let’s build
           <br />
@@ -1272,7 +1522,6 @@ export function FinalCTA() {
         <div>
           <p>
             Have an infrastructure project or partnership in mind?
-            <br />
             Let’s start a conversation.
           </p>
           <div className="cta-actions">

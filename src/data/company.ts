@@ -6,8 +6,12 @@ export const company = {
   phoneAlt: "022-28958787",
   email: "rmr@rathoregroup.co",
   tenderEmail: "tender@rathoregroup.co",
+  hrEmail: "hr@rathoregroup.co",
+  // Registered and correspondence addresses as printed on p. 32 of the corporate profile.
   address:
     "B/1, Neela Apartments, Ground Floor, SVP Road, Borivali West, Mumbai – 400 092.",
+  corrAddress:
+    "D/1, Building No. 6, Ground Floor, Sat Kripa CHSL, Prem Nagar, Borivali West, Mumbai – 400 092.",
   // Values checked against pages 2 and 11 of the 2026 corporate profile. Keep executed value separate from turnover and pipeline.
   metrics: [
     {

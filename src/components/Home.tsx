@@ -10,12 +10,11 @@ import {
   ProjectShowcase,
   PresenceSection,
   StrengthsSection,
-  EquipmentSection,
   LeadershipSection,
-  GroupSection,
-  TrustSection,
   ResponsibilitySection,
   FinalCTA,
+  HomeScope,
+  SectionLabel,
 } from "./Sections";
 
 export function Stats() {
@@ -37,6 +36,7 @@ export function Stats() {
       ref={ref}
       aria-label="Company at a glance"
     >
+      <SectionLabel>At a glance</SectionLabel>
       <div className="impact-topline">
         <RevealText>A legacy,<span className="serif-accent"> measured in impact.</span></RevealText>
       </div>
@@ -97,7 +97,7 @@ function Count({
 }
 export default function Home() {
   return (
-    <>
+    <HomeScope>
       <ScrollJourney />
       <ClientMarquee />
       <div id="at-a-glance">
@@ -108,12 +108,9 @@ export default function Home() {
       <CapabilitiesSection />
       <PresenceSection />
       <StrengthsSection />
-      <EquipmentSection />
       <LeadershipSection />
-      <GroupSection />
-      <TrustSection />
       <ResponsibilitySection />
       <FinalCTA />
-    </>
+    </HomeScope>
   );
 }

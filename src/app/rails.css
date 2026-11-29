@@ -1,0 +1,108 @@
+/* ---------- Horizontal card rails (homepage) ---------- */
+.card-rail { position: relative; }
+.card-rail-controls {
+  display: flex; justify-content: flex-end; gap: 10px;
+  margin-bottom: 18px;
+}
+.card-rail-controls button {
+  display: grid; place-items: center;
+  width: 46px; height: 46px; border-radius: 50%;
+  border: 1px solid #c5a55a80; background: transparent; color: var(--theme-gold-deep, #8a6e3a);
+  cursor: pointer; transition: background .25s, color .25s, transform .25s;
+}
+.card-rail-controls button:hover { background: var(--theme-gold, #c5a55a); color: var(--theme-blue-deep, #0a1a30); transform: translateY(-2px); }
+.card-rail-controls button:focus-visible { outline: 2px solid var(--theme-gold, #c5a55a); outline-offset: 3px; }
+.card-rail--dark .card-rail-controls button { color: #f6d98f; }
+.card-rail-track {
+  --rail-card: min(380px, 82vw);
+  display: grid; grid-auto-flow: column; grid-auto-columns: var(--rail-card);
+  column-gap: 22px;
+  margin: 0; padding: 4px 2px 18px; list-style: none;
+  overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-padding-inline: 2px;
+  scrollbar-width: thin; scrollbar-color: #c5a55a66 transparent;
+}
+.card-rail-track > li { scroll-snap-align: start; min-width: 0; display: flex; }
+.card-rail-track > li > * { flex: 1; }
+
+/* Capabilities on the homepage */
+.cap-rail { margin-top: clamp(32px, 4vw, 52px); }
+.cap-rail .card-rail-track { --rail-card: min(330px, 80vw); }
+@media (min-width: 1200px) {
+  .cap-rail .card-rail-track { --rail-card: calc((100% - 66px) / 4); }
+  .cap-rail .card-rail-controls { display: none; } /* all four cards fit */
+}
+.cap-card {
+  display: grid; grid-template-rows: auto 1fr;
+  background: #fff; border: 1px solid #e6e1d3; border-radius: 16px; overflow: hidden; color: var(--theme-ink, #0f2440);
+  transition: transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .45s, border-color .3s;
+}
+.cap-card:hover { transform: translateY(-6px); border-color: #c5a55a; box-shadow: 0 24px 50px -30px #0f2440aa; }
+.cap-card figure { position: relative; margin: 0; aspect-ratio: 4 / 3; overflow: hidden; background: #e9e6dc; }
+.cap-card figure img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s cubic-bezier(.2,.8,.2,1); }
+.cap-card:hover figure img { transform: scale(1.05); }
+.cap-card figcaption {
+  position: absolute; left: 12px; bottom: 12px; right: 12px;
+  display: inline-flex; align-items: center; gap: 6px; width: fit-content; max-width: calc(100% - 24px);
+  padding: 6px 10px; border-radius: 999px; background: #0a1a30cc; color: #f3e9cf; font-size: 11px;
+}
+.cap-card-body { display: grid; gap: 10px; align-content: start; padding: 22px 22px 24px; }
+.cap-card-top { display: flex; justify-content: space-between; align-items: center; color: var(--theme-gold-deep, #8a6e3a); }
+.cap-card-top span { font-size: 12px; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
+.cap-card h3 { margin: 0; font-family: var(--font-heading); font-size: 22px; font-weight: 600; letter-spacing: -.035em; line-height: 1.15; }
+.cap-card-subtitle { margin: 0; font-size: 14px; color: var(--theme-gold-deep, #8a6e3a); }
+.cap-card ul { display: grid; gap: 6px; margin: 4px 0 6px; padding: 0; list-style: none; font-size: 14px; color: var(--theme-ink-soft, #4a5a70); }
+.cap-card ul li { position: relative; padding-left: 14px; }
+.cap-card ul li::before { content: ""; position: absolute; left: 0; top: .6em; width: 5px; height: 5px; border-radius: 50%; background: #c5a55a; }
+.cap-card-link { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; font-size: 13px; font-weight: 600; color: var(--theme-gold-deep, #8a6e3a); }
+
+/* Clients on the homepage: running carousel of logo cards */
+.trust-marquee { display: grid; gap: 16px; margin-top: clamp(28px, 4vw, 48px); }
+.trust-marquee .cm-row + .cm-row { margin-top: 0; }
+.trust-marquee .cm-track li { padding-right: 16px; }
+.trust-chip {
+  display: grid; grid-template-rows: 78px auto; align-items: center; justify-items: center; gap: 10px;
+  width: 200px; height: 150px; padding: 16px 14px 14px;
+  background: #fff; border: 1px solid #e6e1d3; border-radius: 14px;
+  transition: border-color .3s, transform .4s cubic-bezier(.2,.8,.2,1), box-shadow .4s;
+}
+.trust-chip:hover { border-color: #c5a55a; transform: translateY(-4px); box-shadow: 0 14px 28px -18px #0f244088; }
+.trust-marquee .cm-track .trust-chip img {
+  width: auto; height: auto; max-width: 156px; max-height: 76px;
+  padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; object-fit: contain;
+}
+.trust-marquee .cm-track .trust-chip img:hover { transform: none; box-shadow: none; }
+.trust-chip span {
+  font-size: 11.5px; line-height: 1.3; text-align: center; color: var(--theme-ink-soft, #4a5a70);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.trust-all { justify-self: center; margin-top: 8px; }
+
+/* Certificates on the homepage: side-by-side rail inside the dark wall */
+.cred-rail .card-rail-track { --rail-card: min(300px, 74vw); column-gap: clamp(20px, 2.5vw, 32px); }
+@media (min-width: 1200px) { .cred-rail .card-rail-track { --rail-card: calc((100% - 96px) / 4); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cap-card, .cap-card figure img, .trust-chip, .card-rail-controls button { transition: none; }
+  .cap-card:hover, .trust-chip:hover { transform: none; }
+}
+
+/* Leadership on the homepage: a compact row of portrait cards */
+.leadership-section--compact { padding-block: clamp(56px, 6vw, 88px); }
+.leadership-section--compact h2 { font-size: clamp(32px, 3.4vw, 50px); }
+.leadership-section--compact .leadership-portraits { gap: 20px; margin-top: 30px; }
+.leadership-section--compact .leadership-portraits article {
+  display: grid; grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: auto auto;
+  column-gap: 18px; align-content: center;
+  padding: 14px; background: #faf9f5; border: 1px solid #ebe6d8; border-radius: 14px;
+}
+.leadership-section--compact .leader-portrait {
+  grid-row: 1 / 3; height: 132px; border-radius: 10px; border-bottom: 0;
+}
+.leadership-section--compact .leadership-portraits h3 {
+  align-self: end; margin: 0; font-size: 16.5px; line-height: 1.35; letter-spacing: -0.3px;
+}
+.leadership-section--compact .leader-role { align-self: start; margin-top: 6px; }
+@media (max-width: 900px) {
+  .leadership-section--compact .leadership-portraits { grid-template-columns: 1fr; }
+}
