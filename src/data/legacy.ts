@@ -226,50 +226,23 @@ export const services: Service[] = [
   },
 ];
 
-export type Building = { name: string; image: string; status: "Upcoming" | "Ongoing" | "Completed" };
-export const realEstate: Record<
-  "residential" | "government",
-  { slug: string; nav: string; title: string; description: string; items: Building[] }
-> = {
-  residential: {
-    slug: "residential",
-    nav: "Residential projects",
-    title: "Residential projects",
-    description: "Homes and residential towers developed by the Rathore Group.",
-    items: [
-      { name: "21 Jewel", image: "/images/real-estate/21-jewel.webp", status: "Upcoming" },
-      { name: "Township", image: "/images/real-estate/township.webp", status: "Upcoming" },
-      { name: "Rita Palace", image: "/images/real-estate/rita-palace.webp", status: "Upcoming" },
-      { name: "21 Square", image: "/images/real-estate/21-square.webp", status: "Ongoing" },
-      { name: "Adhrit", image: "/images/real-estate/adhrit.webp", status: "Ongoing" },
-      { name: "Ratan Galaxie", image: "/images/real-estate/ratan-galaxie.webp", status: "Completed" },
-      { name: "Ratan Villa", image: "/images/real-estate/ratan-villa.webp", status: "Completed" },
-      { name: "Ratan Paradise", image: "/images/real-estate/ratan-paradise.webp", status: "Completed" },
-    ],
-  },
-  government: {
-    slug: "government",
-    nav: "Government projects",
-    title: "Government projects",
-    description:
-      "Hospitals, hostels, colleges, secretariats and public buildings built for government departments.",
-    items: [
-      { name: "Student Hostel + Intern Hostel", image: "/images/real-estate/student-intern-hostel.webp", status: "Ongoing" },
-      { name: "Academic Building, Sirohi", image: "/images/real-estate/academic-building-sirohi.webp", status: "Ongoing" },
-      { name: "Resident Hostel + Food Court", image: "/images/real-estate/resident-hostel-food-court.webp", status: "Ongoing" },
-      { name: "Pali Hospital", image: "/images/real-estate/pali-hospital.webp", status: "Ongoing" },
-      { name: "Nursing Hostel", image: "/images/real-estate/nursing-hostel.webp", status: "Ongoing" },
-      { name: "Nursing College", image: "/images/real-estate/nursing-college.webp", status: "Ongoing" },
-      { name: "Library", image: "/images/real-estate/library.webp", status: "Ongoing" },
-      { name: "Judicial Quarter", image: "/images/real-estate/judicial-quarter.webp", status: "Ongoing" },
-      { name: "District Secretariat, Silvassa", image: "/images/real-estate/district-secretariat-silvassa.webp", status: "Completed" },
-      { name: "Tembha Hospital", image: "/images/real-estate/tembha-hospital.webp", status: "Completed" },
-      { name: "Administrative Building, Ambernath", image: "/images/real-estate/administrative-building-ambernath.webp", status: "Completed" },
-      { name: "Thane Auditorium", image: "/images/real-estate/thane-auditorium.webp", status: "Completed" },
-      { name: "Police Housing", image: "/images/real-estate/police-housing.webp", status: "Completed" },
-    ],
-  },
-};
+export type Building = { name: string; image: string; status: "Ongoing" | "Completed" };
+/** Public buildings built for government departments (the old site's "Government projects" gallery). */
+export const governmentBuildings: Building[] = [
+  { name: "Student Hostel + Intern Hostel", image: "/images/buildings/student-intern-hostel.webp", status: "Ongoing" },
+  { name: "Academic Building, Sirohi", image: "/images/buildings/academic-building-sirohi.webp", status: "Ongoing" },
+  { name: "Resident Hostel + Food Court", image: "/images/buildings/resident-hostel-food-court.webp", status: "Ongoing" },
+  { name: "Pali Hospital", image: "/images/buildings/pali-hospital.webp", status: "Ongoing" },
+  { name: "Nursing Hostel", image: "/images/buildings/nursing-hostel.webp", status: "Ongoing" },
+  { name: "Nursing College", image: "/images/buildings/nursing-college.webp", status: "Ongoing" },
+  { name: "Library", image: "/images/buildings/library.webp", status: "Ongoing" },
+  { name: "Judicial Quarter", image: "/images/buildings/judicial-quarter.webp", status: "Ongoing" },
+  { name: "District Secretariat, Silvassa", image: "/images/buildings/district-secretariat-silvassa.webp", status: "Completed" },
+  { name: "Tembha Hospital", image: "/images/buildings/tembha-hospital.webp", status: "Completed" },
+  { name: "Administrative Building, Ambernath", image: "/images/buildings/administrative-building-ambernath.webp", status: "Completed" },
+  { name: "Thane Auditorium", image: "/images/buildings/thane-auditorium.webp", status: "Completed" },
+  { name: "Police Housing", image: "/images/buildings/police-housing.webp", status: "Completed" },
+];
 
 const doc = (file: string) => `/documents/investors/${file}.pdf`;
 export type InvestorDoc = { label: string; href: string };

@@ -97,7 +97,7 @@ export function ServiceDetail({ service }: { service: Service }) {
   );
 }
 
-const statusOrder: Building["status"][] = ["Upcoming", "Ongoing", "Completed"];
+const statusOrder: Building["status"][] = ["Ongoing", "Completed"];
 export function BuildingGallery({ items }: { items: Building[] }) {
   return (
     <section className="lg-section">

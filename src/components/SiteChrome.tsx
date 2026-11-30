@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ArrowUp, ChevronDown, Mail, Phone, X } from "lucide-react";
 import { company, projects } from "@/data/company";
-import { services, realEstate, investorGroups } from "@/data/legacy";
+import { services, governmentBuildings, investorGroups } from "@/data/legacy";
 import { usePathname } from "next/navigation";
 import RevealText from "./RevealText";
 
@@ -26,7 +26,7 @@ function announceStatus(status: string) {
 type NavChild = { label: string; href: string; count?: number; status?: string };
 type NavItem = { key: string; label: string; href: string; children?: NavChild[] };
 const countOf = (s: string) => projects.filter((p) => p.status === s).length;
-/** Same top-level structure as the previous website: About, Services, Projects, Real estate, Clientele, Investors. */
+/** Same top-level structure as the previous website: About, Services, Projects, Clientele, Investors (construction only: real estate gets its own website). */
 const navItems: NavItem[] = [
   {
     key: "about",
@@ -55,17 +55,8 @@ const navItems: NavItem[] = [
     children: [
       { label: "Ongoing projects", href: "/projects/#ongoing", count: countOf("Ongoing"), status: "Ongoing" },
       { label: "Completed projects", href: "/projects/#completed", count: countOf("Completed"), status: "Completed" },
+      { label: "Government buildings", href: "/projects/buildings/", count: governmentBuildings.length },
     ],
-  },
-  {
-    key: "real-estate",
-    label: "Real estate",
-    href: "/real-estate/residential/",
-    children: Object.values(realEstate).map((r) => ({
-      label: r.nav,
-      href: `/real-estate/${r.slug}/`,
-      count: r.items.length,
-    })),
   },
   { key: "clientele", label: "Clientele", href: "/clientele/" },
   {
@@ -80,7 +71,6 @@ function sectionOf(path: string) {
   if (/^\/(about|leadership|our-presence)\//.test(path)) return "about";
   if (/^\/(services|capabilities)\//.test(path)) return "services";
   if (path.startsWith("/projects/")) return "projects";
-  if (path.startsWith("/real-estate/")) return "real-estate";
   if (path.startsWith("/clientele/")) return "clientele";
   if (path.startsWith("/investors/")) return "investors";
   return null;
