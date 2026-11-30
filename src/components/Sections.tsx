@@ -112,7 +112,7 @@ export function AboutSection({ full = false }: { full?: boolean }) {
               <img
                 src="/images/projects/sirohi-medical-college.webp"
                 alt="Medical College at Sirohi, photograph from the 2026 corporate profile"
-                loading="lazy"
+                loading="lazy" decoding="async"
                 width="800"
                 height="365"
               />
@@ -163,7 +163,7 @@ export function AboutSection({ full = false }: { full?: boolean }) {
               <img
                 src="/images/projects/pangong-road.webp"
                 alt="Lukung–Chartse road in Ladakh"
-                loading="lazy"
+                loading="lazy" decoding="async"
                 width="640"
                 height="286"
               />
@@ -204,7 +204,7 @@ export function AboutSection({ full = false }: { full?: boolean }) {
               <img
                 src="/images/projects/sirohi-medical-college.webp"
                 alt="Medical College at Sirohi, photograph from the 2026 corporate profile"
-                loading="lazy"
+                loading="lazy" decoding="async"
                 width="800"
                 height="365"
               />
@@ -344,7 +344,7 @@ export function CapabilitiesSection({ full = false }: { full?: boolean }) {
                 <li key={item.id}>
                   <article className="cap-card">
                     <figure>
-                      <img src={project.image} alt={`${project.title}, ${project.location}`} loading="lazy" width="1000" height="850" />
+                      <img src={project.image} alt={`${project.title}, ${project.location}`} loading="lazy" decoding="async" width="1000" height="850" />
                       <figcaption>
                         <MapPin size={12} aria-hidden="true" />
                         {project.title}, {project.location}
@@ -375,7 +375,7 @@ export function CapabilitiesSection({ full = false }: { full?: boolean }) {
           <div className="expertise-media" aria-hidden="true">
             {capabilityProjects.map((project, i) => (
               <figure key={project.image} className={`expertise-media-frame${active === i ? " is-active" : ""}`}>
-                <img src={project.image} alt="" loading="lazy" width="1000" height="850" />
+                <img src={project.image} alt="" loading="lazy" decoding="async" width="1000" height="850" />
                 <figcaption>
                   <strong>{project.title}</strong>
                   <span><MapPin size={14} />{project.location}</span>
@@ -409,7 +409,7 @@ export function CapabilitiesSection({ full = false }: { full?: boolean }) {
                   </div>
                   <article className="expertise-card">
                     <figure className="expertise-card-media">
-                      <img src={project.image} alt={`${project.title}, ${project.location}`} loading="lazy" width="1000" height="850" />
+                      <img src={project.image} alt={`${project.title}, ${project.location}`} loading="lazy" decoding="async" width="1000" height="850" />
                     </figure>
                     <span className="expertise-card-number">{item.number}</span>
                     <h3>{item.title}</h3>
@@ -499,6 +499,8 @@ function ProjectDialog({
                   ? project.title
                   : `${project.category} sector illustration; not a photograph of this project`
               }
+              loading="lazy"
+              decoding="async"
             />
           </div>
           <div className="project-dialog-copy">
@@ -845,7 +847,7 @@ export function ProjectShowcase({ full = false }: { full?: boolean }) {
                   p.image?.replace(".jpg", ".webp") || sectorImages[p.category]
                 }
                 alt={p.image ? p.title : `${p.category} sector illustration`}
-                loading="lazy"
+                loading="lazy" decoding="async"
                 width="850"
                 height="650"
               />
@@ -1175,8 +1177,8 @@ export function EquipmentSection() {
           <figure className="eqb-stage">
             {/* Photos vary wildly in ratio/size: a blurred cover fill sits behind the uncropped photo. */}
             <div className="eqb-media" key={current.image}>
-              <img className="eqb-media-fill" src={current.image} alt="" aria-hidden="true" />
-              <img className="eqb-media-photo" src={current.image} alt={`${current.name}, equipment photograph from the 2026 corporate profile`} loading="lazy" />
+              <img className="eqb-media-fill" src={current.image} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+              <img className="eqb-media-photo" src={current.image} alt={`${current.name}, equipment photograph from the 2026 corporate profile`} loading="lazy" decoding="async" />
             </div>
             <figcaption className="eqb-caption">
               <div className="eqb-caption-copy" key={current.name}>
@@ -1234,7 +1236,7 @@ export function LeadershipSection({ full = false }: { full?: boolean }) {
                   <img
                     src={leader.photo}
                     alt={leader.name}
-                    loading="lazy"
+                    loading="lazy" decoding="async"
                     width="500"
                     height="650"
                   />
@@ -1253,7 +1255,7 @@ export function LeadershipSection({ full = false }: { full?: boolean }) {
                   <img
                     src={leader.photo}
                     alt={leader.name}
-                    loading="lazy"
+                    loading="lazy" decoding="async"
                     width="160"
                     height="200"
                   />
@@ -1417,7 +1419,7 @@ export function TrustSection({ compact = false }: { compact?: boolean }) {
                         {String(clientGroups.slice(0, g).reduce((n, x) => n + x.items.length, 0) + i + 1).padStart(2, "0")}
                       </span>
                       <div className="trust-logo">
-                        <img src={src} alt="" width="110" height="110" loading="lazy" />
+                        <img src={src} alt="" width="110" height="110" loading="lazy" decoding="async" />
                       </div>
                       <span className="trust-name">{name}</span>
                     </li>
@@ -1507,7 +1509,7 @@ export function FinalCTA() {
       <img
         src="/images/road.webp"
         alt=""
-        loading="lazy"
+        loading="lazy" decoding="async"
         width="1920"
         height="600"
       />

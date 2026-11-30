@@ -104,6 +104,8 @@ export default async function Page({
                 alt={p.title}
                 width="1200"
                 height="700"
+                fetchPriority="high"
+                decoding="async"
               />
               <figcaption>
                 {p.imageNote ||

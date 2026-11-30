@@ -58,7 +58,7 @@ export default function CredentialsGallery({ rail = false }: { rail?: boolean })
                   alt={`${cert.name} certificate preview`}
                   width="445"
                   height="632"
-                  loading="lazy"
+                  loading="lazy" decoding="async"
                 />
                 <span className="cred-view">
                   View certificate <ArrowUpRight size={15} />
