@@ -25,8 +25,10 @@ const run = args => {
 };
 
 const variants = {
-  desktop: { width: 1920, height: 1080, crf: 22, filter: "scale=1920:1080:flags=lanczos" },
-  mobile: { width: 1080, height: 1920, crf: 25, filter: "crop=ih*9/16:ih,scale=1080:1920:flags=lanczos" },
+  // Real drone footage carries far more fine detail than the earlier generated film, so the CRF is
+  // higher to keep the all-keyframe files near their previous size (~20 MB desktop, ~11 MB mobile).
+  desktop: { width: 1920, height: 1080, crf: 26, filter: "scale=1920:1080:flags=lanczos" },
+  mobile: { width: 1080, height: 1920, crf: 27, filter: "crop=ih*9/16:ih,scale=1080:1920:flags=lanczos" },
 };
 const manifest = { fps: 24, frames: 0, version: "" };
 const hash = createHash("sha256");

@@ -10,6 +10,8 @@ import {
   FinalCTA,
   StrengthsSection,
   ResponsibilitySection,
+  EquipmentSection,
+  GroupSection,
 } from "@/components/Sections";
 import { Stats } from "@/components/Home";
 import Contact from "@/components/Contact";
@@ -90,6 +92,8 @@ export default async function Page({
           <AboutSection full />
           <Stats />
           <StrengthsSection />
+          <EquipmentSection />
+          <GroupSection />
           <ResponsibilitySection />
         </>
       ) : section === "capabilities" ? (

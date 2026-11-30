@@ -15,6 +15,11 @@ import "./story.css";
 import "./presence.css";
 import "./animations.css";
 import "./nav.css";
+import "./client-marquee.css";
+import "./legacy.css";
+import "./rails.css";
+import "./home-sections.css";
+import "./site-consistency.css";
 export const metadata: Metadata = {
   metadataBase: new URL("https://rathore-group-legacy.keyursatra.chatgpt.site"),
   title: {
