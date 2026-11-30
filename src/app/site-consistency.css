@@ -57,7 +57,7 @@ main .final-cta .cta-actions { gap: 26px; }
 main .final-cta .button-gold { padding: 15px 24px; }
 main .final-cta .text-link { font-size: 13px; }
 
-/* Services, real estate and investor pages: same eyebrow treatment and warm grounds */
+/* Services, buildings and investor pages: same eyebrow treatment and warm grounds */
 .lg-kicker { display: inline-flex; align-items: center; gap: 12px; }
 .lg-kicker::before { content: ""; width: 32px; height: 1px; background: var(--theme-gold, #c5a55a); }
 .lg-section--alt { background: var(--warm-sand, #f1ebdf); }

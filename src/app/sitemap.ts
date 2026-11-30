@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { projects } from "@/data/company";
-import { services, realEstate } from "@/data/legacy";
+import { services } from "@/data/legacy";
 export const dynamic = "force-static";
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = "https://rathore-group-legacy.keyursatra.chatgpt.site";
@@ -15,7 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...projects.map((p) => `projects/${p.slug}/`),
     "services/",
     ...services.map((s) => `services/${s.slug}/`),
-    ...Object.keys(realEstate).map((t) => `real-estate/${t}/`),
+    "projects/buildings/",
     "clientele/",
     "investors/",
   ].map((p) => ({
