@@ -10,7 +10,7 @@ export function ServicesIndex() {
         {services.map((s) => (
           <Link key={s.slug} href={`/services/${s.slug}/`} className="lg-service-card">
             <div className="lg-service-media">
-              <img src={s.hero} alt="" loading="lazy" />
+              <img src={s.hero} alt="" loading="lazy" decoding="async" />
             </div>
             <div className="lg-service-body">
               <span className="lg-kicker">{s.tagline}</span>
@@ -34,7 +34,7 @@ export function ServiceDetail({ service }: { service: Service }) {
       <section className="lg-section">
         <div className="container lg-service-intro">
           <div className="lg-service-hero">
-            <img src={service.hero} alt={service.title} />
+            <img src={service.hero} alt={service.title} fetchPriority="high" decoding="async" />
           </div>
           <div className="lg-prose">
             <span className="lg-kicker">{service.tagline}</span>
@@ -59,7 +59,7 @@ export function ServiceDetail({ service }: { service: Service }) {
             <article key={b.title} className={`lg-block${b.image ? " has-image" : ""}`}>
               {b.image && (
                 <div className="lg-block-media">
-                  <img src={b.image} alt={b.title} loading="lazy" />
+                  <img src={b.image} alt={b.title} loading="lazy" decoding="async" />
                 </div>
               )}
               <div className="lg-block-body">
@@ -115,7 +115,7 @@ export function BuildingGallery({ items }: { items: Building[] }) {
                 {g.list.map((b) => (
                   <li key={b.name} className="lg-building">
                     <div className="lg-building-media">
-                      <img src={b.image} alt={b.name} loading="lazy" />
+                      <img src={b.image} alt={b.name} loading="lazy" decoding="async" />
                       <span className={`lg-status lg-status--${b.status.toLowerCase()}`}>{b.status}</span>
                     </div>
                     <h3>{b.name}</h3>
