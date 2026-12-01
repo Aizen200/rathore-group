@@ -2145,7 +2145,10 @@ h2 {
    second) so it costs nothing in the all-keyframe video file and runs on the compositor. */
 .journey-grain {
   position: absolute;
-  inset: -50%;
+  /* Just larger than the screen: the jitter moves it at most 9% of its own size, so -12% never
+     shows an edge. (It was -50%, a layer four times the screen's area, recomposited over the
+     video on every frame — heavy on Retina displays.) */
+  inset: -12%;
   z-index: -1;
   pointer-events: none;
   opacity: .55;
@@ -2163,3 +2166,5 @@ h2 {
   100% { transform: translate(0, 0); }
 }
 @media (prefers-reduced-motion: reduce) { .journey-grain { animation: none; } }
+/* Phones: skip the grain layer; it is barely visible at that size and saves compositing work on every frame. */
+@media (max-width: 700px) { .journey-grain { display: none; } }

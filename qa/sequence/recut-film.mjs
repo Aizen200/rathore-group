@@ -5,12 +5,12 @@
 // Source: the generated film as it was before the Pexels swap (commit 993801c^), pulled from git.
 // Edit, in source frames (24 fps, 240 frames):
 //   0–25    survey stakes on bare earth                       → normal pace
-//   26–37   excavators + dump trucks working in dust, at a distance → slowed 2× (more screen time)
-//   38–149  close-up graders / pavers / rollers               → cut
+//   26–46   excavators + dump trucks working in dust, at a distance → slowed 4× (more screen time)
+//   47–149  close-up excavators / graders / pavers / rollers  → cut
 //   150–239 finished highway at sunset → traffic at dusk      → normal pace, 0.5 s dissolve in
-// The frame count is then doubled (earthworks motion-interpolated, traffic frames repeated) for
+// The frame count is then doubled (earthworks motion-interpolated, traffic frames blended) for
 // smooth scroll scrubbing, and the result handed to grade-film.mjs, which grades it and writes public/film-video + hero-video.json.
-// Chapter stops in ScrollJourney.tsx are tuned to this edit (256 frames).
+// Chapter stops in ScrollJourney.tsx are tuned to this edit (373 frames).
 import { spawnSync } from "node:child_process";
 import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -23,14 +23,15 @@ const work = await mkdtemp(path.join(tmpdir(), "hero-recut-"));
 const EDIT = [
   "[0:v]split=3[s1][s2][s3]",
   "[s1]trim=start_frame=0:end_frame=26,setpts=PTS-STARTPTS[a]",
-  "[s2]trim=start_frame=26:end_frame=38,setpts=2*(PTS-STARTPTS)[b]",
+  "[s2]trim=start_frame=26:end_frame=47,setpts=4*(PTS-STARTPTS)[b]",
   // Earthworks: a clean camera push, so motion-interpolate it to 48 fps.
   "[a][b]concat=n=2:v=1,fps=24,minterpolate=fps=48:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,settb=AVTB[ab]",
-  // Traffic: cars pop in and out between generated frames, which interpolation turns into
-  // see-through ghosts, so these frames are only doubled.
-  "[s3]trim=start_frame=150:end_frame=240,setpts=PTS-STARTPTS,fps=48,settb=AVTB[c]",
-  // ab is 26/24 + 2·12/24 = 2.083 s; the dissolve starts 0.5 s before its end. Then play at half speed.
-  "[ab][c]xfade=transition=fade:duration=0.5:offset=1.5833,setpts=2*PTS[v]",
+  // Traffic: cars pop in and out between generated frames, which motion interpolation turns into
+  // see-through ghosts. Repeating frames instead made every other scroll step show no change
+  // (a visible stutter), so the in-betweens are soft 50/50 blends of the neighbouring frames.
+  "[s3]trim=start_frame=150:end_frame=240,setpts=PTS-STARTPTS,fps=24,minterpolate=fps=48:mi_mode=blend,settb=AVTB[c]",
+  // ab is 26/24 + 4·21/24 = 4.583 s; the dissolve starts 0.5 s before its end. Then play at half speed.
+  "[ab][c]xfade=transition=fade:duration=0.5:offset=4.0833,setpts=2*PTS[v]",
 ].join(";");
 
 const masters = {};

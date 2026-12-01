@@ -37,26 +37,31 @@ const run = args => {
   return r.stdout;
 };
 
+// Phones get a lighter film: 720×1280 and every other frame (half the frames, ~a quarter of the
+// bytes), so it downloads quickly on mobile data and each scroll seek decodes far less. Every other
+// frame also drops the blended in-betweens of the traffic shots, so the mobile film is all real frames.
 const variants = {
-  desktop: { input: desktopIn, width: 1920, height: 1080, crf: 22 },
-  mobile: { input: mobileIn, width: 1080, height: 1920, crf: 25 },
+  desktop: { input: desktopIn, width: 1920, height: 1080, crf: 22, pre: "", post: "" },
+  mobile: {
+    input: mobileIn, width: 720, height: 1280, crf: 25,
+    pre: "select='not(mod(n\\,2))',setpts=N/24/TB,", post: ",scale=720:1280:flags=lanczos",
+  },
 };
 const manifest = { fps: 24, frames: 0, version: "" };
 const hash = createHash("sha256");
 for (const [name, v] of Object.entries(variants)) {
   const file = path.join(outDir, `${name}.mp4`);
-  run(["-i", path.resolve(v.input), "-an", "-vf", GRADE, "-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p",
+  run(["-i", path.resolve(v.input), "-an", "-vf", v.pre + GRADE + v.post, "-r", "24", "-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p",
     "-preset", "slow", "-crf", String(v.crf), "-g", "1", "-keyint_min", "1", "-sc_threshold", "0", "-bf", "0",
     "-movflags", "+faststart", file]);
   const frames = run(["-i", file, "-vf", "scale=8:8", "-f", "rawvideo", "-pix_fmt", "gray", "pipe:1"]).length / 64;
-  if (manifest.frames && frames !== manifest.frames) throw Error(`${name}: ${frames} frames, desktop had ${manifest.frames}`);
-  manifest.frames = frames;
+  if (name === "desktop") manifest.frames = frames;
   const rgb = run(["-i", file, "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1"]);
   await sharp(rgb, { raw: { width: v.width, height: v.height, channels: 3 } })
     .webp({ quality: 74, effort: 6 }).toFile(path.join(outDir, `poster-${name}.webp`));
   const bytes = await readFile(file);
   hash.update(bytes);
-  manifest[name] = { src: `/film-video/${name}.mp4`, poster: `/film-video/poster-${name}.webp`, width: v.width, height: v.height };
+  manifest[name] = { src: `/film-video/${name}.mp4`, poster: `/film-video/poster-${name}.webp`, width: v.width, height: v.height, frames };
   console.log(`${name}: ${frames} all-keyframe frames, ${(bytes.length / 2 ** 20).toFixed(1)} MiB, graded, no audio`);
 }
 manifest.version = hash.digest("hex").slice(0, 12);
