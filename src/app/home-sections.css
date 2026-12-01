@@ -623,3 +623,69 @@
   .home-page :is(.projects-section--home, .leadership-section--compact) .section-heading-row > div { justify-self: start; }
   .home-page .home-eyebrow { font-size: 10px; }
 }
+
+/* =====================================================================
+   "The foundation of execution excellence" list: an editorial index instead of a pop-up card.
+   Hovering a row spotlights it (the others recede), draws a gold rule across its top, fills its
+   number and nudges its text. No lift, no shadow. Applies on the home and About pages.
+   ===================================================================== */
+.strengths-section .strengths-grid { gap: 0; }
+.strengths-section .strengths-grid > article {
+  position: relative;
+  padding: clamp(18px, 2vw, 26px) 14px clamp(18px, 2vw, 26px) 0;
+  border-top: 1px solid #0f24401a;
+  transition: opacity .45s ease;
+}
+.strengths-section .strengths-grid > article:last-child { border-bottom: 1px solid #0f24401a; }
+.strengths-section .strengths-grid > article::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--theme-gold, #c5a55a), #c5a55a00);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .7s cubic-bezier(.2, .8, .2, 1);
+}
+.strengths-section .strength-number {
+  align-self: start;
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-top: -4px;
+  border: 1px solid #c5a55a66;
+  border-radius: 50%;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  color: var(--theme-gold-deep, #8a6e3a);
+  transition: background .45s ease, color .45s ease, border-color .45s ease, transform .55s cubic-bezier(.2, .8, .2, 1);
+}
+.strengths-section .strengths-grid > article > h3,
+.strengths-section .strengths-grid > article > p {
+  transition: transform .55s cubic-bezier(.2, .8, .2, 1), color .45s ease;
+}
+.strengths-section .strengths-grid > article > p { transition-delay: .04s; }
+
+@media (hover: hover) {
+  .strengths-section .strengths-grid:hover > article:not(:hover) { opacity: .42; }
+  .strengths-section .strengths-grid > article:hover::before { transform: scaleX(1); }
+  .strengths-section .strengths-grid > article:hover .strength-number {
+    background: var(--theme-gold, #c5a55a);
+    border-color: var(--theme-gold, #c5a55a);
+    color: var(--theme-blue, #0f2440);
+    transform: translateX(2px);
+  }
+  .strengths-section .strengths-grid > article:hover > h3 { color: var(--theme-gold-deep, #8a6e3a); transform: translateX(10px); }
+  .strengths-section .strengths-grid > article:hover > p { color: var(--theme-ink, #0f2440); transform: translateX(10px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .strengths-section .strengths-grid > article,
+  .strengths-section .strengths-grid > article::before,
+  .strengths-section .strength-number,
+  .strengths-section .strengths-grid > article > h3,
+  .strengths-section .strengths-grid > article > p { transition: none; }
+}

@@ -1,0 +1,42 @@
+/* Interior page header: a slim navy band (the transparent navbar sits on it at the top of the
+   page), with a small breadcrumb, a modest title and one line of description. Loaded last so it
+   overrides the older, much taller .page-heading rules in globals.css and redesign.css. */
+.page-heading {
+  padding: 146px 0 44px;
+  background: linear-gradient(110deg, #0a192a, #13283d);
+  border-bottom: 1px solid #c5a55a2e;
+}
+.page-heading .breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  font-size: 12px;
+  letter-spacing: .02em;
+  color: var(--theme-gold, #c5a55a);
+}
+.page-heading .breadcrumbs a { color: #9fb0c6; transition: color .2s ease; }
+.page-heading .breadcrumbs a:hover { color: #fff; }
+.page-heading .breadcrumbs > span:not(:last-child) { color: #5d7088; }
+.page-heading h1 {
+  max-width: 900px;
+  margin: 0;
+  font-size: clamp(30px, 3.4vw, 48px);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -.035em;
+  color: #f4f1ea;
+}
+.page-heading p {
+  max-width: 640px;
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: #9fb0c6;
+}
+@media (max-width: 760px) {
+  .page-heading { padding: 100px 0 32px; }
+  .page-heading .breadcrumbs { font-size: 11px; margin-bottom: 10px; }
+  .page-heading h1 { font-size: clamp(26px, 7.4vw, 34px); letter-spacing: -.03em; }
+  .page-heading p { font-size: 14px; max-width: none; }
+}

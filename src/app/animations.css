@@ -8,11 +8,11 @@
 }
 
 /* Card hover lift */
-.motion-enabled :is(.project-card, .trust-card, .cred-card, .expertise-card, .story-vm-card, .tunnel-card, .strengths-grid > article, .certificate-card) {
+.motion-enabled :is(.project-card, .trust-card, .cred-card, .expertise-card, .story-vm-card, .tunnel-card, .certificate-card) {
   transition: transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .5s ease;
   will-change: transform;
 }
-.motion-enabled :is(.project-card, .trust-card, .cred-card, .expertise-card, .story-vm-card, .tunnel-card, .strengths-grid > article, .certificate-card):hover {
+.motion-enabled :is(.project-card, .trust-card, .cred-card, .expertise-card, .story-vm-card, .tunnel-card, .certificate-card):hover {
   transform: translateY(-6px);
   box-shadow: 0 18px 40px -18px rgba(0,0,0,.45);
 }
