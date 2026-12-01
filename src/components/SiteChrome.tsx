@@ -264,12 +264,6 @@ export function Navbar() {
               })}
             </nav>
             <div className="hdr-actions">
-              <Link href="/contact/" className="hdr-cta">
-                <span>Enquire now</span>
-                <i>
-                  <ArrowUpRight size={16} strokeWidth={1.75} />
-                </i>
-              </Link>
               <button
                 className="hdr-burger"
                 aria-label="Open navigation"

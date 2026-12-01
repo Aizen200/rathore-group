@@ -62,9 +62,13 @@ const chapters = [
     position: "center",
   },
 ];
-const stops = [0, 0.245, 0.485, 0.735, 0.955];
+/**
+ * Chapter rest points on the recut film (qa/sequence/recut-film.mjs, 256 frames): survey stakes,
+ * excavators working in the dust, the finished highway at sunset, dusk traffic, the lit expressway.
+ */
+const stops = [0, 0.29, 0.445, 0.67, 0.955];
 /** Chapter i owns the stretch bounds[i]..bounds[i + 1] of the footage. */
-const bounds = [0, 0.21, 0.445, 0.685, 0.925, 1];
+const bounds = [0, 0.25, 0.405, 0.625, 0.92, 1];
 /** Share of the hero a chapter's text takes to fade in or out (about a third of a screen). */
 const FADE = 0.035;
 const ease = (t: number) => {
@@ -356,7 +360,7 @@ export default function ScrollJourney() {
           <source media="(max-width: 700px)" srcSet={`${heroVideo.mobile.poster}?v=${heroVideo.version}`} />
           <img
             src={`${heroVideo.desktop.poster}?v=${heroVideo.version}`}
-            alt="Drone footage: sunrise over farmland, an Indian four-lane highway, road construction from above, a highway through green hills and a city expressway"
+            alt="A highway taking shape from surveyed earthworks and excavation at sunrise, ending as a busy lit expressway at dusk; illustrative road construction footage"
             width="1920"
             height="1080"
             fetchPriority="high"

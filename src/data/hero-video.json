@@ -1,7 +1,7 @@
 {
   "fps": 24,
-  "frames": 240,
-  "version": "cf86c5bc8496",
+  "frames": 256,
+  "version": "8e6271196749",
   "desktop": {
     "src": "/film-video/desktop.mp4",
     "poster": "/film-video/poster-desktop.webp",

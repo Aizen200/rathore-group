@@ -1,5 +1,5 @@
 /* ---------- Navbar polish ----------
-   Top: legible over the hero film via a soft scrim. Scrolled: a floating, rounded navy bar. */
+   Top: legible over the hero film via a soft scrim. Scrolled: a full-width navy band pinned to the top (theme.css). */
 
 /* The header already shows scroll progress; hide the duplicate page-top bar. */
 .scroll-progress { display: none; }
@@ -53,52 +53,14 @@
 }
 .hdr-rule::before { display: none; }
 
-/* CTA: gold fill with a light sweep */
-.hdr-cta {
-  position: relative;
-  overflow: hidden;
-  border: 0;
-  border-radius: 999px;
-  height: 44px;
-  background: linear-gradient(135deg, #e3c77f, #c5a55a 55%, #a8873f);
-  color: var(--theme-blue-deep);
-  box-shadow: 0 8px 24px -10px #c5a55acc, inset 0 1px 0 #fff6;
-}
-.hdr-cta span { padding: 0 6px 0 22px; }
-.hdr-cta i {
-  width: 34px; height: 34px; margin: 5px 5px 5px 0; align-self: center;
-  border-radius: 50%;
-  background: var(--theme-blue-deep);
-  color: #f6d98f;
-}
-.hdr-cta::after {
-  content: "";
-  position: absolute; inset: 0;
-  background: linear-gradient(110deg, transparent 30%, #ffffff80 50%, transparent 70%);
-  transform: translateX(-120%);
-  transition: transform .8s var(--hdr-ease);
-  pointer-events: none;
-}
-.hdr-cta:hover { background: linear-gradient(135deg, #f0d79a, #d2b166 55%, #b29147); color: var(--theme-blue-deep); }
-.hdr-cta:hover::after { transform: translateX(120%); }
-.hdr-cta:hover i { background: var(--theme-blue-deep); filter: none; }
-
-/* Scrolled: floating rounded bar */
-.hdr.is-scrolled .hdr-bar-wrap {
-  max-width: min(1500px, calc(100% - 32px));
-  margin: 12px auto 0;
-  border: 1px solid #c5a55a38;
-  border-radius: 16px;
-  background: linear-gradient(180deg, #102a4af7, #0a1a30f7);
-  box-shadow: 0 20px 50px -20px #000d, inset 0 1px 0 #ffffff12;
-  animation: hdrDrop .55s var(--hdr-ease) both;
-}
-.hdr.is-scrolled .hdr-bar { height: 62px; padding: 0 20px 0 24px; }
+/* Scrolled: full-width band (base styles in theme.css), not a floating card.
+   Flush to the top edge (the collapsed contact strip kept a 1px border gap) and fully opaque,
+   so no page content shows above or through the bar. */
+.hdr.is-scrolled .hdr-strip { display: none; }
+.hdr.is-scrolled .hdr-bar-wrap { margin: 0; background: var(--theme-blue-deep, #0a1a30); }
 .hdr.is-scrolled .hdr-rule { bottom: 14px; }
 .hdr.is-scrolled .hdr-nav a { text-shadow: none; }
-.hdr.is-scrolled .hdr-cta { height: 40px; }
-.hdr.is-scrolled .hdr-cta i { width: 30px; height: 30px; }
-.hdr.is-scrolled .hdr-progress { height: 2px; bottom: 0; left: 16px; right: 16px; background: linear-gradient(90deg, #c5a55a, #f6d98f); opacity: .9; }
+.hdr.is-scrolled .hdr-progress { height: 2px; bottom: 0; left: 0; right: 0; background: linear-gradient(90deg, #c5a55a, #f6d98f); opacity: .9; }
 
 /* Projects dropdown: Completed / Ongoing */
 .hdr-dd { position: relative; display: flex; align-items: stretch; }
@@ -162,13 +124,6 @@
 .hdr-menu-nav .hdr-menu-sub a:hover { background: #c5a55a22; padding-left: 16px; }
 .hdr-menu-sub { border-bottom: 1px solid #c5a55a26; padding-top: 4px; }
 
-@keyframes hdrDrop { from { transform: translateY(-120%); opacity: 0; } to { transform: none; opacity: 1; } }
-
-@media (max-width: 1100px) {
-  .hdr.is-scrolled .hdr-bar-wrap { max-width: calc(100% - 20px); margin-top: 10px; border-radius: 14px; }
-  .hdr.is-scrolled .hdr-bar { padding: 0 14px; }
-}
 @media (prefers-reduced-motion: reduce) {
-  .hdr.is-scrolled .hdr-bar-wrap { animation: none; }
-  .hdr-cta::after { display: none; }
+  .hdr-brand img, .hdr-brand strong { transition: none; }
 }
