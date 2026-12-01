@@ -449,10 +449,6 @@ export function PageHeading({
           <span>/</span>
           <span>{label}</span>
         </div>
-        <span className="eyebrow">
-          <span className="gold-line" />
-          {label}
-        </span>
         <RevealText as="h1">{title}</RevealText>
         <p>{description}</p>
       </div>

@@ -22,8 +22,7 @@
 
 /* Brand */
 .hdr-brand { border-color: #ffffff1f; }
-.hdr-brand img { filter: drop-shadow(0 2px 8px #0008); transition: width .4s var(--hdr-ease), height .4s var(--hdr-ease), transform .6s var(--hdr-ease); }
-.hdr-brand:hover img { transform: rotate(-6deg) scale(1.06); }
+.hdr-brand img { filter: drop-shadow(0 2px 8px #0008); transition: width .4s var(--hdr-ease), height .4s var(--hdr-ease); }
 .hdr-brand strong {
   background: linear-gradient(100deg, #f3e3b8 0%, #c5a55a 45%, #f3e3b8 90%);
   background-size: 200% 100%;
@@ -31,7 +30,6 @@
   color: transparent;
   transition: background-position .9s var(--hdr-ease);
 }
-.hdr-brand:hover strong { background-position: 100% 0; }
 
 /* Links */
 .hdr-nav a {

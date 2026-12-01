@@ -192,38 +192,6 @@ export const services: Service[] = [
       },
     ],
   },
-  {
-    slug: "overseas-recruitment",
-    nav: "Overseas recruitment",
-    title: "Overseas recruitment",
-    tagline: "Great vision without great people is irrelevant",
-    summary:
-      "Professional and workforce manpower solutions for organisations across the GCC countries.",
-    hero: "/images/services/overseas-banner.webp",
-    intro: [
-      "With the success and trust earned in our infrastructure and export divisions, we diversified into overseas recruitment through RRAS Traders & Exports Pvt. Ltd.",
-      "We partner with ambitious, growth-oriented organisations, providing professional and workforce manpower solutions across prime industry verticals in the GCC countries.",
-    ],
-    blocks: [
-      {
-        title: "Countries we recruit for",
-        image: "/images/services/overseas-recruitment.webp",
-        items: ["Saudi Arabia", "Kuwait", "United Arab Emirates", "Qatar", "Bahrain", "Oman"],
-      },
-      {
-        title: "Industries we provide manpower to",
-        items: [
-          "Healthcare",
-          "Medical, hospital & homecare",
-          "Manufacturing",
-          "Construction",
-          "Engineering",
-          "Retail",
-          "Power, utilities & energy",
-        ],
-      },
-    ],
-  },
 ];
 
 export type Building = { name: string; image: string; status: "Ongoing" | "Completed" };
