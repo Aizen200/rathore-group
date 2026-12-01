@@ -63,12 +63,18 @@ const chapters = [
   },
 ];
 /**
- * Chapter rest points on the recut film (qa/sequence/recut-film.mjs, 256 frames): survey stakes,
+ * Chapter rest points on the recut film (qa/sequence/recut-film.mjs, 373 frames): survey stakes,
  * excavators working in the dust, the finished highway at sunset, dusk traffic, the lit expressway.
  */
-const stops = [0, 0.29, 0.445, 0.67, 0.955];
+const stops = [0, 0.349, 0.6237, 0.7796, 0.955];
+/**
+ * From this frame on, the desktop film alternates real frames with 50/50 blends of their neighbours
+ * (qa/sequence/recut-film.mjs). Blends read as motion blur while scrolling; at rest the player
+ * snaps to a real frame so the cars never look doubled.
+ */
+const BLEND_FROM = 196;
 /** Chapter i owns the stretch bounds[i]..bounds[i + 1] of the footage. */
-const bounds = [0, 0.25, 0.405, 0.625, 0.92, 1];
+const bounds = [0, 0.18, 0.57, 0.74, 0.92, 1];
 /** Share of the hero a chapter's text takes to fade in or out (about a third of a screen). */
 const FADE = 0.035;
 const ease = (t: number) => {
@@ -208,7 +214,10 @@ export default function ScrollJourney() {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const mobile = matchMedia("(max-width: 700px)").matches;
     const source = heroVideo[mobile ? "mobile" : "desktop"];
-    const count = heroVideo.frames;
+    // Phones play a lighter film with its own frame count (half the frames, 720p).
+    const count = (source as { frames?: number }).frames ?? heroVideo.frames;
+    // Only the desktop film has blended in-between frames to step over at rest.
+    const blendFrom = mobile ? Infinity : BLEND_FROM;
     const fps = heroVideo.fps;
     let destroyed = false;
     let frameRequest = 0;
@@ -292,6 +301,8 @@ export default function ScrollJourney() {
       lastTime = now;
       if (visible) {
         wanted = Math.round(shown * (count - 1));
+        // Settled on a blended in-between frame: show the neighbouring real frame instead.
+        if (shown === progress && wanted > blendFrom && (wanted - blendFrom) % 2 === 1) wanted -= 1;
         root!.dataset.requestedFrame = String(wanted);
         seek(wanted);
         if (!reduced) {
