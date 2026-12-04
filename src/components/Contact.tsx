@@ -14,8 +14,8 @@ export default function Contact() {
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const d = new FormData(e.currentTarget);
-    const subject = `${d.get("topic")} enquiry — ${d.get("organization") || d.get("name")}`;
-    const body = `Name: ${d.get("name")}\nEmail: ${d.get("email")}\nOrganization: ${d.get("organization") || "Not provided"}\n\n${d.get("message")}`;
+    const subject = `${d.get("topic")} enquiry: ${d.get("organization") || d.get("name")}`;
+    const body = `Name: ${d.get("name")}\nEmail: ${d.get("email")}\nOrganisation: ${d.get("organization") || "Not provided"}\n\n${d.get("message")}`;
     setDraft(
       `mailto:${d.get("topic") === "Tender opportunity" ? company.tenderEmail : company.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
     );
@@ -24,12 +24,6 @@ export default function Contact() {
     <section className="contact-section section-pad">
       <div className="container contact-layout">
         <div className="contact-details">
-          <span className="eyebrow">LET’S START A CONVERSATION</span>
-          <h2>
-            Great things begin
-            <br />
-            with a connection.
-          </h2>
           <p>
             For project enquiries, tenders and partnership opportunities,
             connect with our team.
@@ -102,7 +96,7 @@ export default function Contact() {
             </label>
           </div>
           <label>
-            Organization
+            Organisation
             <input
               name="organization"
               autoComplete="organization"

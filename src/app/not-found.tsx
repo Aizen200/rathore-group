@@ -8,7 +8,7 @@ export default function NotFound() {
         <br />
         ends here.
       </h1>
-      <p>Let’s get you back to the infrastructure that matters.</p>
+      <p>Go back to the homepage or browse our projects.</p>
       <Link href="/" className="button button-gold">
         Return home ↗
       </Link>

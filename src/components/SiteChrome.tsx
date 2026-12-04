@@ -486,21 +486,44 @@ export function PageHeading({
   label,
   title,
   description,
+  parent,
+  image,
+  imageAlt = "",
+  caption,
+  compact = false,
 }: {
   label: string;
   title: string;
   description: string;
+  /** An extra crumb between Home and this page, e.g. Projects on a project page. */
+  parent?: { href: string; label: string };
+  /** A project photograph behind the title. Without one the band is plain navy. */
+  image?: string;
+  imageAlt?: string;
+  caption?: string;
+  /** A shorter band, for pages whose content must show on the first screen. */
+  compact?: boolean;
 }) {
   return (
-    <div className="page-heading">
+    <div className={`page-heading${image ? " page-heading--photo" : ""}${compact ? " page-heading--compact" : ""}`}>
+      {image && (
+        <img className="page-heading-photo" src={image} alt={imageAlt} fetchPriority="high" decoding="async" />
+      )}
       <div className="container">
         <div className="breadcrumbs">
           <Link href="/">Home</Link>
           <span>/</span>
+          {parent && (
+            <>
+              <Link href={parent.href}>{parent.label}</Link>
+              <span>/</span>
+            </>
+          )}
           <span>{label}</span>
         </div>
         <RevealText as="h1">{title}</RevealText>
         <p>{description}</p>
+        {caption && <small className="page-heading-caption">{caption}</small>}
       </div>
       <div className="heading-grid" />
     </div>

@@ -22,9 +22,9 @@ export const services: Service[] = [
     slug: "infrastructure",
     nav: "Infrastructure & civil construction",
     title: "Infrastructure & civil construction",
-    tagline: "From concept to creation",
+    tagline: "Roads, water, drainage and buildings",
     summary:
-      "An Indian firm serving the civil construction industry, with several civil construction projects successfully completed.",
+      "Roads, water supply, storm water drains, sewerage, solid waste and buildings for government and private clients.",
     hero: "/images/services/infrastructure.webp",
     intro: [
       "Rathore Group Constructions is an Indian firm serving the civil construction industry and has successfully completed several civil construction projects. R & B Infrastructure continues to expand its reach across the nation.",
@@ -58,7 +58,7 @@ export const services: Service[] = [
     slug: "solar",
     nav: "Solar solutions",
     title: "Solar solutions",
-    tagline: "Electricity is free with solar",
+    tagline: "Solar lighting, pumping and rooftop systems",
     summary:
       "A fully forward-integrated EPC solutions provider that designs, installs and commissions solar projects.",
     hero: "/images/services/solar-banner.webp",
@@ -112,7 +112,7 @@ export const services: Service[] = [
     slug: "cctv",
     nav: "CCTV & security",
     title: "Security & surveillance",
-    tagline: "No place to hide under CCTV",
+    tagline: "CCTV supplied and serviced from Mumbai",
     summary:
       "High-tech CCTV security solutions designed to meet high standards of quality, reliability and safety.",
     hero: "/images/services/cctv-banner.webp",
@@ -133,7 +133,7 @@ export const services: Service[] = [
     slug: "plant",
     nav: "Asphalt & RMC plant",
     title: "R & B plant division",
-    tagline: "Asphalt plant division",
+    tagline: "120 TPH asphalt and CP-45 concrete",
     summary: "A 120 TPH hot mix asphalt plant and a CP-45 ready mix concrete plant.",
     hero: "/images/services/plant-banner.webp",
     intro: [
@@ -166,7 +166,7 @@ export const services: Service[] = [
     slug: "exports",
     nav: "Exports",
     title: "Exports",
-    tagline: "Simplifying worldwide trade",
+    tagline: "Produce to Dubai, Singapore and Malaysia",
     summary:
       "Agricultural and food exports to the Middle East and South-East Asia through India's major ports.",
     hero: "/images/services/exports-banner.webp",
@@ -207,7 +207,7 @@ export const governmentBuildings: Building[] = [
   { name: "Judicial Quarter", image: "/images/buildings/judicial-quarter.webp", status: "Ongoing" },
   { name: "District Secretariat, Silvassa", image: "/images/buildings/district-secretariat-silvassa.webp", status: "Completed" },
   { name: "Tembha Hospital", image: "/images/buildings/tembha-hospital.webp", status: "Completed" },
-  { name: "Administrative Building, Ambernath", image: "/images/buildings/administrative-building-ambernath.webp", status: "Completed" },
+  { name: "Administrative Building, Ambarnath", image: "/images/buildings/administrative-building-ambernath.webp", status: "Completed" },
   { name: "Thane Auditorium", image: "/images/buildings/thane-auditorium.webp", status: "Completed" },
   { name: "Police Housing", image: "/images/buildings/police-housing.webp", status: "Completed" },
 ];

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, Download, FileText } from "lucide-react";
-import RevealText from "./RevealText";
+import ProjectTile from "./ProjectTile";
+import { projects } from "@/data/company";
 import { services, type Service, type Building, investorGroups } from "@/data/legacy";
 
 export function ServicesIndex() {
@@ -17,7 +18,7 @@ export function ServicesIndex() {
               <h3>{s.title}</h3>
               <p>{s.summary}</p>
               <span className="lg-more">
-                Read more <ArrowUpRight size={16} />
+                Explore this service <ArrowUpRight size={16} />
               </span>
             </div>
           </Link>
@@ -29,20 +30,37 @@ export function ServicesIndex() {
 
 export function ServiceDetail({ service }: { service: Service }) {
   const others = services.filter((s) => s.slug !== service.slug);
+  const anchor = (title: string) => `offer-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+  // Infrastructure is the core business, so its page shows real projects from the project list.
+  const work = service.slug === "infrastructure" ? projects.filter((p) => p.image).slice(0, 3) : [];
   return (
     <>
-      <section className="lg-section">
-        <div className="container lg-service-intro">
-          <div className="lg-service-hero">
-            <img src={service.hero} alt={service.title} fetchPriority="high" decoding="async" />
-          </div>
-          <div className="lg-prose">
-            <span className="lg-kicker">{service.tagline}</span>
+      <section className="sv-intro">
+        <div className="container sv-intro-grid">
+          <div className="sv-intro-copy">
+            <span className="lg-kicker">{service.nav}</span>
+            <h2>{service.tagline}</h2>
             {service.intro.map((p) => (
               <p key={p.slice(0, 32)}>{p}</p>
             ))}
+          </div>
+          <aside className="sv-index" aria-label="On this page">
+            <span className="sv-index-label">On this page</span>
+            <ol>
+              {service.blocks.map((b, i) => (
+                <li key={b.title}>
+                  <a href={`#${anchor(b.title)}`}>
+                    <span>{String(i + 1).padStart(2, "0")}</span>
+                    {b.title}
+                  </a>
+                </li>
+              ))}
+            </ol>
+            <Link href="/contact/" className="button button-gold">
+              Discuss this service <ArrowUpRight size={17} />
+            </Link>
             {service.related && (
-              <div className="lg-related">
+              <div className="sv-related">
                 {service.related.map((r) => (
                   <Link key={r.href} href={r.href} className="underlined-link">
                     {r.label} <ArrowUpRight size={17} />
@@ -50,43 +68,68 @@ export function ServiceDetail({ service }: { service: Service }) {
                 ))}
               </div>
             )}
-          </div>
+          </aside>
         </div>
       </section>
-      <section className="lg-section lg-section--alt">
-        <div className="container lg-blocks">
-          {service.blocks.map((b) => (
-            <article key={b.title} className={`lg-block${b.image ? " has-image" : ""}`}>
-              {b.image && (
-                <div className="lg-block-media">
-                  <img src={b.image} alt={b.title} loading="lazy" decoding="async" />
-                </div>
-              )}
-              <div className="lg-block-body">
-                <RevealText as="h3">{b.title}</RevealText>
+      <section className="sv-offers" aria-label={`${service.title}: what we offer`}>
+        <div className="container">
+          {service.blocks.map((b, i) => (
+            <article key={b.title} id={anchor(b.title)} className={`sv-offer${b.image ? " sv-offer--image" : ""}`}>
+              <div className="sv-offer-body">
+                <span className="sv-offer-num">{String(i + 1).padStart(2, "0")}</span>
+                <h3>{b.title}</h3>
                 {b.text?.map((t) => (
                   <p key={t.slice(0, 32)}>{t}</p>
                 ))}
                 {b.items && (
-                  <ul className="lg-chips">
-                    {b.items.map((i) => (
-                      <li key={i}>{i}</li>
+                  <ul className="sv-list">
+                    {b.items.map((item) => (
+                      <li key={item}>{item}</li>
                     ))}
                   </ul>
                 )}
               </div>
+              {b.image && (
+                <figure className="sv-offer-media">
+                  <img src={b.image} alt={b.title} loading="lazy" decoding="async" />
+                </figure>
+              )}
             </article>
           ))}
         </div>
       </section>
-      <section className="lg-section">
+      {work.length > 0 && (
+        <section className="sv-work" aria-labelledby="sv-work-title">
+          <div className="container">
+            <div className="sv-work-head">
+              <h2 id="sv-work-title">Projects from this division</h2>
+              <Link href="/projects/" className="underlined-link">
+                All {projects.length} projects <ArrowUpRight size={17} />
+              </Link>
+            </div>
+            <ul className="pj-grid">
+              {work.map((p) => <ProjectTile project={p} key={p.slug} />)}
+            </ul>
+          </div>
+        </section>
+      )}
+      <section className="sv-more" aria-labelledby="sv-more-title">
         <div className="container">
-          <span className="lg-kicker">More services</span>
-          <ul className="lg-other-services">
+          <h2 id="sv-more-title" className="sv-more-title">Other services</h2>
+          <ul className="sv-more-grid">
             {others.map((s) => (
               <li key={s.slug}>
-                <Link href={`/services/${s.slug}/`}>
-                  {s.title} <ArrowUpRight size={16} />
+                <Link href={`/services/${s.slug}/`} className="lg-service-card">
+                  <div className="lg-service-media">
+                    <img src={s.hero} alt="" loading="lazy" decoding="async" />
+                  </div>
+                  <div className="lg-service-body">
+                    <span className="lg-kicker">{s.tagline}</span>
+                    <h3>{s.title}</h3>
+                    <span className="lg-more">
+                      Explore this service <ArrowUpRight size={16} />
+                    </span>
+                  </div>
                 </Link>
               </li>
             ))}

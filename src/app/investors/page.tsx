@@ -15,6 +15,7 @@ export default function Page() {
         label="Investors"
         title="Investor information."
         description="Financial reports, annual returns, policies and offer documents of R & B Infra Project Limited and its group companies."
+        image="/images/projects/kanjurmarg-hospital.webp"
       />
       <InvestorDocuments />
     </>

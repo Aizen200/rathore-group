@@ -5,7 +5,7 @@ import { FinalCTA } from "@/components/Sections";
 import { governmentBuildings } from "@/data/legacy";
 
 const description =
-  "Hospitals, hostels, colleges, secretariats and public buildings built for government departments.";
+  "Hospitals at Pali and Tembha, the District Secretariat at Silvassa, Thane Auditorium, police housing and the medical college buildings at Sirohi.";
 export const metadata: Metadata = {
   title: "Government buildings",
   description,
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <>
-      <PageHeading label="Projects" title="Government buildings" description={description} />
+      <PageHeading label="Projects" title="Government buildings" description={description} image="/images/buildings/pali-hospital.webp" />
       <BuildingGallery items={governmentBuildings} />
       <FinalCTA />
     </>

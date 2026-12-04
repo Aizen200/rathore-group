@@ -4,7 +4,7 @@ import { ArrowUpRight, X, Plus, Minus, Download } from "lucide-react";
 import RevealText from "./RevealText";
 import CardRail from "./CardRail";
 const certificates = [
-  { file: "cmmi-level3", name: "CMMI — Maturity Level 3", category: "Process improvement", page: 25 },
+  { file: "cmmi-level3", name: "CMMI Maturity Level 3", category: "Process improvement", page: 25 },
   { file: "quality-management", name: "Quality Management System", category: "Quality compliance", page: 25 },
   { file: "sa8000", name: "SA8000:2014", category: "Social accountability", page: 25 },
   { file: "iso14001", name: "ISO 14001:2015", category: "Environmental management", page: 27 },
@@ -30,9 +30,9 @@ export default function CredentialsGallery({ rail = false }: { rail?: boolean })
         <div>
           <span className="cred-eyebrow">Standards behind our work</span>
           <RevealText as="h3">
-            Certified to the
+            ISO 14001, ISO 45001,
             <br />
-            <em>standards that matter.</em>
+            <em>SA8000 and CMMI Level 3.</em>
           </RevealText>
         </div>
         <div className="cred-aside">

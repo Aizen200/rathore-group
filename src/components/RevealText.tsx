@@ -11,6 +11,8 @@ export default function RevealText({ as: Tag = "h2", children, className = "", .
   let index = 0;
   function words(node: ReactNode): ReactNode {
     return Children.map(node, child => {
+      // A <br> ends the "paragraph" for triple-click selection, so draw the line break in CSS instead.
+      if (isValidElement(child) && child.type === "br") return <span className="rt-br"> </span>;
       if (typeof child === "string" || typeof child === "number")
         return String(child).split(/(\s+)/).map((word, i) => !word.trim() ? word : (
           <span className="reveal-word" aria-hidden="true" key={i}>

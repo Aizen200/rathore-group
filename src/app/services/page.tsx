@@ -14,8 +14,9 @@ export default function Page() {
     <>
       <PageHeading
         label="Services"
-        title="What we do."
-        description="Infrastructure, civil construction, solar, security, plant and exports under one group."
+        title="Construction, plant, solar, CCTV and exports."
+        description="Civil construction is our main business. We also run our own asphalt and concrete plants, and supply solar systems, CCTV and agricultural exports."
+        image="/images/services/infrastructure.webp"
       />
       <ServicesIndex />
       <FinalCTA />

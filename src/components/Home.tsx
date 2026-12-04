@@ -3,7 +3,18 @@ import { useEffect, useRef, useState } from "react";
 import ScrollJourney from "./ScrollJourney";
 import ClientMarquee from "./ClientMarquee";
 import RevealText from "./RevealText";
-import { company } from "@/data/company";
+import { projects } from "@/data/company";
+
+// At a glance: the ongoing count comes from the project list, so it matches the Projects page.
+const glance: { value: number; prefix?: string; suffix?: string; unit?: string; label: string }[] = [
+  // Company total supplied by Rathore Group; it includes projects not listed on this site.
+  { value: 3000, prefix: "₹", suffix: "+", unit: "Cr", label: "Value of projects executed" },
+  { value: 1994, label: "Founded in Mumbai" },
+  // Company totals supplied by Rathore Group.
+  { value: 100, suffix: "+", label: "Institutional clients" },
+  { value: 100, suffix: "+", label: "Team members" },
+  { value: projects.filter((p) => p.status === "Ongoing").length, label: "Projects under way" },
+];
 import {
   AboutSection,
   CapabilitiesSection,
@@ -38,10 +49,10 @@ export function Stats() {
     >
       <SectionLabel>At a glance</SectionLabel>
       <div className="impact-topline">
-        <RevealText>A legacy,<span className="serif-accent"> measured in impact.</span></RevealText>
+        <RevealText>Since 1994,<br /><span className="serif-accent">in numbers.</span></RevealText>
       </div>
       <div className="impact-facts">
-        {company.metrics.map((m, index) => (
+        {glance.map((m, index) => (
           <div className={`impact-fact ${index === 0 ? "impact-fact-primary" : ""}`} key={m.label}>
             <div className="impact-fact-value">
               {m.prefix && <span className="impact-currency">{m.prefix}</span>}
@@ -78,16 +89,17 @@ function Count({
   useEffect(() => {
     if (
       !visible || !onScreen ||
-      year ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     )
       return;
-    setN(0);
+    // A year counts up from 1900 (counting a year up from 0 reads oddly).
+    const from = year ? 1900 : 0;
+    setN(from);
     let frame = 0;
     const start = performance.now();
     function animate(now: number) {
       const t = Math.min((now - start) / 1400, 1);
-      setN(Math.round(target * (1 - Math.pow(1 - t, 3))));
+      setN(Math.round(from + (target - from) * (1 - Math.pow(1 - t, 3))));
       if (t < 1) frame = requestAnimationFrame(animate);
     }
     frame = requestAnimationFrame(animate);

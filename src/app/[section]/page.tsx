@@ -15,49 +15,60 @@ import {
 } from "@/components/Sections";
 import { Stats } from "@/components/Home";
 import Contact from "@/components/Contact";
+import { company, projects } from "@/data/company";
+
+// Projects page figures come from the project list, so they stay right when a project is added.
+const valued = projects.filter((p) => p.value);
+const valuedTotal = valued
+  .reduce((sum, p) => sum + parseFloat(p.value!), 0)
+  .toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const pages: Record<
   string,
-  { label: string; title: string; description: string }
+  { label: string; title: string; description: string; image?: string }
 > = {
   about: {
     label: "About Rathore Group",
-    title: "Built on trust. Engineered to last.",
+    title: "A Mumbai contractor for public works since 1994.",
     description:
-      "Three decades of purpose, expertise and the determination to make a lasting difference.",
+      "Rathore Group started as a Mumbai proprietorship in 1994. It is now six companies working in civil, mechanical and electrical engineering.",
+    image: "/images/buildings/administrative-building-ambernath.webp",
   },
   capabilities: {
     label: "Our capabilities",
-    title: "The expertise behind the impact.",
+    title: "Buildings, roads, water and waste.",
     description:
-      "Civil, mechanical and electrical engineering across the infrastructure that matters most.",
+      "Civil, mechanical and electrical engineering for municipal, state and national clients.",
+    image: "/images/projects/arunachal-road.webp",
   },
   projects: {
     label: "Our projects",
-    title: "A legacy you can see.",
-    description:
-      "Explore our completed work and the projects shaping our next chapter.",
+    title: `${projects.length} public works projects.`,
+    description: `Filter by sector and status. ${valued.length} of them carry a documented value, totalling ₹${valuedTotal} Cr.`,
+    image: "/images/projects/sumdo-road.webp",
   },
   "our-presence": {
     label: "Our presence",
-    title: "One purpose. Across India.",
+    title: "Projects in nine states and territories.",
     description:
-      "Engineering expertise across cities, states and challenging landscapes.",
+      "From Thane and Mumbai to Bhind, Mount Abu, Jammu & Kashmir, Ladakh and Arunachal Pradesh.",
+    image: "/images/projects/pangong-road.webp",
   },
   leadership: {
     label: "Our leadership",
-    title: "Vision that moves us forward.",
+    title: "Led by its founder since 1994.",
     description:
-      "Meet the people guiding Rathore Group and its commitment to lasting value.",
+      "The founder and chairman, and the two directors who work on client relationships, design and project execution.",
+    image: "/images/buildings/district-secretariat-silvassa.webp",
   },
   contact: {
     label: "Contact us",
-    title: "Let’s build what matters.",
-    description:
-      "Your next project begins with a conversation. We would like to hear from you.",
+    title: "Tenders, projects and partnerships.",
+    description: `Send tender documents to ${company.tenderEmail}, or call our Borivali office on ${company.phone}.`,
+    image: "/images/project-silvassa.webp",
   },
   privacy: {
     label: "Privacy policy",
-    title: "Your information. Handled with care.",
+    title: "We see your enquiry only when you email it.",
     description: "How this website handles your information.",
   },
 };
@@ -86,7 +97,7 @@ export default async function Page({
   if (!p) notFound();
   return (
     <>
-      <PageHeading {...p} />
+      <PageHeading {...p} compact={section === "projects"} />
       {section === "about" ? (
         <>
           <AboutSection full />

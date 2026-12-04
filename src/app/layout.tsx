@@ -21,18 +21,19 @@ import "./rails.css";
 import "./home-sections.css";
 import "./page-heading.css";
 import "./site-consistency.css";
+import "./home-refresh.css";
 export const metadata: Metadata = {
   metadataBase: new URL("https://rathore-group-legacy.keyursatra.chatgpt.site"),
   title: {
-    default: "Rathore Group — Where Vision Becomes Legacy",
+    default: "Rathore Group | Public infrastructure contractor, Mumbai",
     template: "%s | Rathore Group",
   },
   description:
     "Rathore Group / R & B Infra Project Limited. Engineering buildings, roads, water and environmental infrastructure across India since 1994.",
   openGraph: {
-    title: "Rathore Group — Where Vision Becomes Legacy",
+    title: "Rathore Group | Public infrastructure contractor, Mumbai",
     description:
-      "Building a legacy. Engineering the future. Infrastructure expertise since 1994.",
+      "R & B Infra Project Limited, Mumbai. Roads, water, drainage, public buildings and waste works for government clients since 1994.",
     type: "website",
     locale: "en_IN",
     images: [

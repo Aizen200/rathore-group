@@ -219,7 +219,8 @@
 .scroll-journey--files .journey-shade {
   background:
     linear-gradient(0deg, #050b14e6 0%, #050b1499 22%, transparent 50%),
-    linear-gradient(180deg, #050b148c 0%, transparent 22%);
+    linear-gradient(180deg, #050b148c 0%, transparent 22%),
+    linear-gradient(#00000033, #00000033);
 }
 .scroll-journey--files .journey-copy.journey-files {
   bottom: 12svh;
@@ -266,7 +267,8 @@
   .scroll-journey--files .journey-shade {
     background:
       linear-gradient(0deg, #050b14f2 0%, #050b14b3 34%, transparent 64%),
-      linear-gradient(180deg, #050b1499 0%, transparent 24%);
+      linear-gradient(180deg, #050b1499 0%, transparent 24%),
+      linear-gradient(#00000033, #00000033);
   }
   .scroll-journey--files .journey-copy.journey-files,
   .scroll-journey--files .journey-copy.journey-files-left,

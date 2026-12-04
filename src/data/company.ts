@@ -9,32 +9,19 @@ export const company = {
   hrEmail: "hr@rathoregroup.co",
   // Registered and correspondence addresses as printed on p. 32 of the corporate profile.
   address:
-    "B/1, Neela Apartments, Ground Floor, SVP Road, Borivali West, Mumbai – 400 092.",
+    "B/1, Neela Apartments, Ground Floor, SVP Road, Borivali West, Mumbai 400 092.",
   corrAddress:
-    "D/1, Building No. 6, Ground Floor, Sat Kripa CHSL, Prem Nagar, Borivali West, Mumbai – 400 092.",
+    "D/1, Building No. 6, Ground Floor, Sat Kripa CHSL, Prem Nagar, Borivali West, Mumbai 400 092.",
   // Values checked against pages 2 and 11 of the 2026 corporate profile. Keep executed value separate from turnover and pipeline.
-  metrics: [
-    {
-      value: 3000,
-      suffix: "+",
-      prefix: "₹",
-      unit: "Cr",
-      label: "Projects successfully executed",
-    },
-    { value: 1994, suffix: "", label: "The year our journey began" },
-    { value: 100, suffix: "+", label: "Institutional clients" },
-    { value: 100, suffix: "", label: "Completed projects" },
-    { value: 100, suffix: "+", label: "Team members" },
-  ],
 };
 export const capabilities = [
   {
     id: "buildings",
     number: "01",
-    title: "Buildings",
-    subtitle: "Spaces that move society forward.",
+    title: "Buildings & construction",
+    subtitle: "Including the medical colleges at Sirohi and Pali.",
     description:
-      "From the hospitals that care for our communities to the institutions that shape tomorrow, we build places with a lasting purpose.",
+      "Hospitals, medical colleges, hostels, police housing and administrative buildings for government departments, including the ₹86.26 Cr medical college and hospital at Pali.",
     items: [
       "Hospitals & medical colleges",
       "Hostels & police housing",
@@ -48,9 +35,9 @@ export const capabilities = [
     id: "roads",
     number: "02",
     title: "Roads & transportation",
-    subtitle: "Connecting places. Creating possibilities.",
+    subtitle: "City roads in Thane to mountain roads in Ladakh.",
     description:
-      "Roads, bridges and flyovers engineered to connect people, support commerce and open up new possibilities across challenging terrain.",
+      "Road widening in Thane, the Western Express Highway in Mumbai, ₹92.65 Cr of roads in Jammu & Kashmir and two roads in Ladakh.",
     items: [
       "Road construction",
       "Bridges & flyovers",
@@ -63,9 +50,9 @@ export const capabilities = [
     id: "water",
     number: "03",
     title: "Water infrastructure",
-    subtitle: "Essential systems. Everyday impact.",
+    subtitle: "Storm water drains for Mumbai and Mira Bhaindar.",
     description:
-      "Reliable water supply, treatment and drainage infrastructure that supports healthier communities and more resilient cities.",
+      "Water supply schemes, sewage networks and storm water drains, including ₹126.42 Cr of drains for MCGM and an ₹86.51 Cr sewage network in Bhind.",
     items: [
       "Water supply schemes",
       "Water treatment plants",
@@ -79,9 +66,9 @@ export const capabilities = [
     id: "waste",
     number: "04",
     title: "Waste & renewables",
-    subtitle: "Engineering a more circular future.",
+    subtitle: "From collection fleets to biogas and biomining.",
     description:
-      "Integrated waste management and resource recovery solutions, with a focus on the next chapter of sustainable urban development.",
+      "Solid waste collection for MCGM and Nanded, the Badlapur waste plant, and waste-to-energy, biogas and biomining work from 2026.",
     items: [
       "Door-to-door collection & material recovery",
       "Waste-to-energy & waste-to-biogas",
@@ -117,7 +104,7 @@ export const projects: Project[] = [
     value: "78.08",
     description:
       "Water supply infrastructure supporting essential urban services in Parbhani.",
-    image: "/images/projects/parbhani-water-supply.webp",
+    image: "/images/projects/parbhani-water-supply-cropped.webp",
     imageNote: "Project photograph from the 2026 company profile",
   },
   {
@@ -209,7 +196,7 @@ export const projects: Project[] = [
   },
   {
     slug: "kanjurmarg-hospital",
-    title: "Mother–Child Hospital",
+    title: "Mother and Child Hospital",
     location: "Kanjurmarg, Mumbai",
     state: "Maharashtra",
     category: "Buildings",
@@ -256,7 +243,7 @@ export const projects: Project[] = [
   },
   {
     slug: "sumdo-road",
-    title: "Sumdo–Nidder–Rhongo Road",
+    title: "Sumdo-Nidder-Rhongo Road",
     location: "Ladakh",
     state: "Ladakh",
     category: "Roads & transportation",
@@ -267,7 +254,7 @@ export const projects: Project[] = [
   },
   {
     slug: "pangong-road",
-    title: "Lukung–Chartse Road",
+    title: "Lukung-Chartse Road",
     location: "Pangong Lake, Ladakh",
     state: "Ladakh",
     category: "Roads & transportation",
@@ -279,7 +266,7 @@ export const projects: Project[] = [
   },
   {
     slug: "roha-guest-house",
-    title: "Roha Industrial Area — MIDC Guest House",
+    title: "Roha Industrial Area, MIDC Guest House",
     location: "Roha, Maharashtra",
     state: "Maharashtra",
     category: "Buildings",
@@ -297,12 +284,12 @@ export const projects: Project[] = [
     status: "Ongoing",
     description:
       "Water supply infrastructure under the AMRUT 2.0 programme. Location to be confirmed from approved project records.",
-    image: "/images/projects/amrut-water.webp",
+    image: "/images/projects/amrut-water-cropped.webp",
     imageNote: "Project photograph from the 2026 company profile",
   },
   {
     slug: "arunachal-road",
-    title: "Sungestar–Cheema Karpola Road",
+    title: "Sungestar-Cheema Karpola Road",
     location: "Arunachal Pradesh",
     state: "Arunachal Pradesh",
     category: "Roads & transportation",
@@ -378,7 +365,7 @@ export const projects: Project[] = [
     category: "Buildings",
     status: "Completed",
     value: "11.16",
-    client: "Ambarnath Municipal Corporation",
+    client: "Ambarnath Municipal Council",
     description:
       "Construction of New Administrative Building (G+2), ON C.T.S. No.3238, 3290, 3281, 3288, 3289 &3287 For Ambarnath Municipal Council, Tal. Ambarnath, Dist. Thane.",
     image: "/images/projects/legacy/ambarnath-administrative-building.webp",
@@ -585,7 +572,7 @@ export const projects: Project[] = [
   },
   {
     slug: "weh-flyover-km-517-512",
-    title: "Western Express Highway Carriageway & Flyover, km 517/600–512/600",
+    title: "Western Express Highway Carriageway & Flyover, km 517/600 to 512/600",
     location: "Mumbai, Maharashtra",
     state: "Maharashtra",
     category: "Roads & transportation",
@@ -599,7 +586,7 @@ export const projects: Project[] = [
   },
   {
     slug: "weh-service-roads-km-522-517",
-    title: "Western Express Highway Service Roads, km 522/600–517/600",
+    title: "Western Express Highway Service Roads, km 522/600 to 517/600",
     location: "Mumbai, Maharashtra",
     state: "Maharashtra",
     category: "Roads & transportation",
@@ -613,7 +600,7 @@ export const projects: Project[] = [
   },
   {
     slug: "weh-service-roads-km-517-512",
-    title: "Western Express Highway Service Roads, km 517/600–512/600",
+    title: "Western Express Highway Service Roads, km 517/600 to 512/600",
     location: "Mumbai, Maharashtra",
     state: "Maharashtra",
     category: "Roads & transportation",
@@ -627,7 +614,7 @@ export const projects: Project[] = [
   },
   {
     slug: "rohat-bypass-nh-65",
-    title: "Rohat Bypass, Jodhpur–Pali NH-65",
+    title: "Rohat Bypass, Jodhpur-Pali NH-65",
     location: "Pali, Rajasthan",
     state: "Rajasthan",
     category: "Roads & transportation",
@@ -776,7 +763,7 @@ export const projects: Project[] = [
   },
   {
     slug: "pwd-mumbai-km-517-502",
-    title: "Carriageway & Service Road Repairs, km 517/600–502/350",
+    title: "Carriageway & Service Road Repairs, km 517/600 to 502/350",
     location: "Mumbai, Maharashtra",
     state: "Maharashtra",
     category: "Roads & transportation",
@@ -791,7 +778,7 @@ export const projects: Project[] = [
   },
   {
     slug: "pwd-mumbai-km-517-527",
-    title: "Carriageway & Service Road Repairs, km 517/600–527/650",
+    title: "Carriageway & Service Road Repairs, km 517/600 to 527/650",
     location: "Mumbai, Maharashtra",
     state: "Maharashtra",
     category: "Roads & transportation",

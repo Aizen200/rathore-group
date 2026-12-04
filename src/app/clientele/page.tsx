@@ -12,8 +12,9 @@ export default function Page() {
     <>
       <PageHeading
         label="Clientele"
-        title="Our clients."
-        description="Government bodies, municipal corporations and public enterprises across India."
+        title="From Thane Municipal Corporation to NHAI."
+        description="Thane Municipal Corporation is our most frequent client, with 10 listed projects, followed by MCGM with 5 and MMRDA with 3."
+        image="/images/buildings/tembha-hospital.webp"
       />
       <TrustSection />
       <FinalCTA />

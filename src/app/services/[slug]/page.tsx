@@ -19,7 +19,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   if (!s) notFound();
   return (
     <>
-      <PageHeading label="Services" title={s.title} description={s.summary} />
+      <PageHeading parent={{ href: "/services/", label: "Services" }} label={s.title} title={s.title} description={s.summary} image={s.hero} />
       <ServiceDetail service={s} />
       <FinalCTA />
     </>
