@@ -83,11 +83,23 @@ function placeCopy(copies: (HTMLDivElement | null)[], p: number) {
     const fadeIn = i === 0 ? 1 : ease((p - a) / FADE);
     const fadeOut = i === chapters.length - 1 ? 1 : ease((b - p) / FADE);
     const opacity = Math.min(fadeIn, fadeOut);
+    if (opacity <= 0) {
+      if (el.dataset.o !== "0") {
+        el.dataset.o = "0";
+        el.style.opacity = "0";
+        el.style.visibility = "hidden";
+      }
+      return;
+    }
     // Rises in from below, drifts gently upward while on screen, and leaves upward.
     const enter = (1 - fadeIn) - (1 - fadeOut);
     const drift = Math.max(-0.5, Math.min(0.5, (p - a) / (b - a) - 0.5));
     const o = opacity.toFixed(3), y = enter.toFixed(3), d = drift.toFixed(3);
-    if (el.dataset.o !== o) { el.dataset.o = o; el.style.opacity = o; el.style.visibility = opacity > 0 ? "visible" : "hidden"; }
+    if (el.dataset.o !== o) {
+      if (el.dataset.o === "0" || !el.dataset.o) el.style.visibility = "visible";
+      el.dataset.o = o;
+      el.style.opacity = o;
+    }
     if (el.dataset.y !== y) { el.dataset.y = y; el.style.setProperty("--copy-enter", y); }
     if (el.dataset.d !== d) { el.dataset.d = d; el.style.setProperty("--copy-drift", d); }
   });
@@ -106,23 +118,40 @@ function placeRoad(root: HTMLElement, p: number) {
     }
   });
 }
-/** Shows each span's final text with a soft fade-up. Returns a cancel. */
+const GLYPHS = "ABCDEFGHJKLMNPRSTUVWXYZ0123456789#/=<>_";
+/** Decodes each span's data-text from scrambled glyphs, left to right (~0.5s). Returns a cancel. */
 function scramble(spans: (HTMLSpanElement | null)[]) {
-  const anims = spans.map((el, k) => {
-    if (!el) return null;
-    el.textContent = el.dataset.text || "";
-    return el.animate(
-      [{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }],
-      { duration: 700, delay: k * 90, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" },
-    );
-  });
-  return () => anims.forEach(a => a?.finish());
+  const finals = spans.map(el => el?.dataset.text || "");
+  const start = performance.now();
+  let raf = 0;
+  const step = (now: number) => {
+    const t = (now - start) / 520;
+    spans.forEach((el, k) => {
+      if (!el) return;
+      const text = finals[k];
+      let out = "";
+      for (let c = 0; c < text.length; c++) {
+        const reveal = (c / Math.max(1, text.length)) * 0.7 + k * 0.15;
+        out += text[c] === " " || t >= reveal ? text[c] : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+      }
+      if (el.textContent !== out) el.textContent = out;
+    });
+    if (t < 1.2) raf = requestAnimationFrame(step);
+    else spans.forEach((el, k) => el && el.textContent !== finals[k] && (el.textContent = finals[k]));
+  };
+  raf = requestAnimationFrame(step);
+  return () => {
+    cancelAnimationFrame(raf);
+    spans.forEach((el, k) => el && (el.textContent = finals[k]));
+  };
 }
 type LoadState = "ready" | "loading" | "error";
 
 export default function ScrollJourney() {
   const section = useRef<HTMLElement>(null);
   const film = useRef<HTMLVideoElement>(null);
+  const poster = useRef<HTMLPictureElement>(null);
+  const progressBar = useRef<HTMLDivElement>(null);
   const jump = useRef<(progress: number) => void>(() => {});
   const [chapter, setChapter] = useState(0);
   const copies = useRef<(HTMLDivElement | null)[]>([]);
@@ -209,8 +238,14 @@ export default function ScrollJourney() {
     let destroyed = false;
     let frameRequest = 0;
     let shown = -1;
+    // Phones scroll in coarse momentum steps: ease slightly more there so frames glide smoothly.
+    const tau = mobile ? 80 : 40;
+    const lagFrames = mobile ? 4 : 2;
     let lastTime = 0;
     let wanted = 0;
+    let lastRequested = -1;
+    let cachedDistance = Math.max(1, root.offsetHeight - innerHeight);
+    let progressVisible = progressBar.current ? getComputedStyle(progressBar.current).display !== "none" : false;
     // Latest frame asked for while a seek is still in flight (older targets are dropped).
     let pending: number | null = 0;
     let ready = false;
@@ -228,9 +263,13 @@ export default function ScrollJourney() {
     }
     function landed() {
       const index = Math.max(0, Math.min(count - 1, Math.floor(video!.currentTime * fps)));
-      video!.dataset.frame = String(index);
-      root!.dataset.frameQuality = index === wanted ? "full" : "preview";
-      if (video!.style.opacity !== "1") video!.style.opacity = "1";
+      if (video!.dataset.frame !== String(index)) video!.dataset.frame = String(index);
+      const q = index === wanted ? "full" : "preview";
+      if (root!.dataset.frameQuality !== q) root!.dataset.frameQuality = q;
+      if (video!.style.opacity !== "1") {
+        video!.style.opacity = "1";
+        if (poster.current) poster.current.style.visibility = "hidden";
+      }
     }
     /** Shows frame `index`; aim for the middle of the frame so rounding never lands a frame early. */
     function seek(index: number) {
@@ -270,17 +309,18 @@ export default function ScrollJourney() {
       frameRequest = 0;
       if (destroyed) return;
       const rect = root!.getBoundingClientRect();
-      const distance = Math.max(1, root!.offsetHeight - innerHeight);
-      const progress = reduced ? 0 : Math.max(0, Math.min(1, -rect.top / distance));
-      root!.style.setProperty("--journey-progress", String(progress));
+      const progress = reduced ? 0 : Math.max(0, Math.min(1, -rect.top / cachedDistance));
+      if (progressVisible && progressBar.current) {
+        progressBar.current.style.setProperty("--journey-progress", String(progress));
+      }
       const visible = rect.bottom > 0 && rect.top < innerHeight;
       if (shown < 0 || reduced || !visible) shown = progress;
       else {
-        // Near-direct tracking: a very short (~40ms) ease only blends one mouse-wheel step into
-        // the next, so the film follows the hand instead of gliding on after the scroll stops.
+        // Near-direct tracking: a short ease blends discrete scroll/touch steps into the next,
+        // while the lag cap stops the film gliding on after scrolling stops.
         const dt = Math.min(64, now - lastTime || 16);
-        shown += (progress - shown) * (1 - Math.exp(-dt / 40));
-        const maxLag = 2 / (count - 1);
+        shown += (progress - shown) * (1 - Math.exp(-dt / tau));
+        const maxLag = lagFrames / (count - 1);
         if (progress - shown > maxLag) shown = progress - maxLag;
         else if (shown - progress > maxLag) shown = progress + maxLag;
         if (Math.abs(progress - shown) * (count - 1) < 0.08) shown = progress;
@@ -288,8 +328,11 @@ export default function ScrollJourney() {
       lastTime = now;
       if (visible) {
         wanted = Math.round(shown * (count - 1));
-        root!.dataset.requestedFrame = String(wanted);
-        seek(wanted);
+        if (wanted !== lastRequested) {
+          lastRequested = wanted;
+          root!.dataset.requestedFrame = String(wanted);
+          seek(wanted);
+        }
         if (!reduced) {
           placeCopy(copies.current, shown);
           chapterAt(shown);
@@ -299,6 +342,11 @@ export default function ScrollJourney() {
     }
     function scroll() {
       if (!frameRequest) frameRequest = requestAnimationFrame(update);
+    }
+    function onResize() {
+      cachedDistance = Math.max(1, root!.offsetHeight - innerHeight);
+      progressVisible = progressBar.current ? getComputedStyle(progressBar.current).display !== "none" : false;
+      scroll();
     }
     jump.current = progress => {
       if (reduced) {
@@ -316,7 +364,7 @@ export default function ScrollJourney() {
       video.load();
     };
     addEventListener("scroll", scroll, { passive: true });
-    addEventListener("resize", scroll, { passive: true });
+    addEventListener("resize", onResize, { passive: true });
     video.src = `${source.src}?v=${heroVideo.version}`;
     video.load();
     update();
@@ -324,7 +372,7 @@ export default function ScrollJourney() {
       destroyed = true;
       cancelAnimationFrame(frameRequest);
       removeEventListener("scroll", scroll);
-      removeEventListener("resize", scroll);
+      removeEventListener("resize", onResize);
       removeEventListener("touchstart", onTouch);
       video.removeEventListener("seeked", onSeeked);
       video.removeEventListener("loadeddata", onReady);
@@ -352,7 +400,7 @@ export default function ScrollJourney() {
           <ConstructionScene progress={buildProgress} active={sceneActive} />
         ) : (
         <>
-        <picture className="journey-poster">
+        <picture className="journey-poster" ref={poster}>
           <source media="(max-width: 700px)" srcSet={`${heroVideo.mobile.poster}?v=${heroVideo.version}`} />
           <img
             src={`${heroVideo.desktop.poster}?v=${heroVideo.version}`}
@@ -376,7 +424,6 @@ export default function ScrollJourney() {
         </>
         )}
         <div className="journey-shade" />
-        <div className="journey-grain" aria-hidden="true" />
         {loadState !== "ready" && (
           <div className="journey-load-status" role="status" aria-live="polite">
             <span>{loadState === "error" ? "This scene could not load." : "Loading scene…"}</span>
@@ -451,7 +498,7 @@ export default function ScrollJourney() {
             </div>
           );
         })}
-        <div className="journey-progress">
+        <div className="journey-progress" ref={progressBar}>
           <span />
         </div>
       </div>

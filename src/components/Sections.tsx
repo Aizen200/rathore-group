@@ -685,32 +685,58 @@ export function ProjectShowcase({ full = false }: { full?: boolean }) {
     let raf = 0;
     let last = performance.now();
     let hovering = false;
-    let visible = true;
+    let visible = false;
     let pos = el.scrollLeft;
-    const loopWidth = () => {
+    let cachedLoopW = 0;
+    const measureLoop = () => {
       const cards = el.querySelectorAll<HTMLElement>(":scope > .project-card");
       const half = cards.length / 2;
-      return half >= 1 ? cards[half].offsetLeft - cards[0].offsetLeft : 0;
+      cachedLoopW = half >= 1 ? cards[half].offsetLeft - cards[0].offsetLeft : 0;
+    };
+    const isActive = () =>
+      visible && !hovering && !document.hidden && !el.classList.contains("is-dragging");
+    const start = () => {
+      if (raf || !isActive()) return;
+      last = performance.now();
+      pos = el.scrollLeft;
+      if (!cachedLoopW) measureLoop();
+      raf = requestAnimationFrame(tick);
+    };
+    const stop = () => {
+      if (!raf) return;
+      cancelAnimationFrame(raf);
+      raf = 0;
     };
     const tick = (now: number) => {
-      const dt = Math.min(64, now - last) / 1000;
-      last = now;
-      const held = hovering || !visible || document.hidden || now < autoHold.current || el.classList.contains("is-dragging");
-      if (held) pos = el.scrollLeft;
-      else {
-        if (Math.abs(el.scrollLeft - pos) > 2) pos = el.scrollLeft; // someone scrolled it by hand
-        const w = loopWidth();
+      raf = 0;
+      if (!isActive()) return;
+      if (now >= autoHold.current) {
+        const dt = Math.min(64, now - last) / 1000;
+        if (Math.abs(el.scrollLeft - pos) > 2) pos = el.scrollLeft;
         pos += SPEED * dt;
-        if (w > 0 && pos >= w) pos -= w;
+        if (cachedLoopW > 0 && pos >= cachedLoopW) pos -= cachedLoopW;
         el.scrollLeft = pos;
+      } else {
+        pos = el.scrollLeft;
       }
+      last = now;
       raf = requestAnimationFrame(tick);
     };
     const hold = (ms: number) => { autoHold.current = performance.now() + ms; };
-    const enter = () => { hovering = true; };
-    const leave = () => { hovering = false; };
+    const enter = () => { hovering = true; stop(); };
+    const leave = () => { hovering = false; start(); };
+    const onVisibility = () => (document.hidden ? stop() : start());
     const touch = () => hold(2500);
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
+    const ro = new ResizeObserver(() => {
+      if (visible) measureLoop();
+      else cachedLoopW = 0;
+    });
+    ro.observe(el);
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible) start();
+      else stop();
+    });
     io.observe(el);
     el.addEventListener("pointerenter", enter);
     el.addEventListener("pointerleave", leave);
@@ -718,9 +744,10 @@ export function ProjectShowcase({ full = false }: { full?: boolean }) {
     el.addEventListener("focusout", leave);
     el.addEventListener("touchstart", touch, { passive: true });
     el.addEventListener("wheel", touch, { passive: true });
-    raf = requestAnimationFrame(tick);
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
-      cancelAnimationFrame(raf);
+      stop();
+      ro.disconnect();
       io.disconnect();
       el.removeEventListener("pointerenter", enter);
       el.removeEventListener("pointerleave", leave);
@@ -728,6 +755,7 @@ export function ProjectShowcase({ full = false }: { full?: boolean }) {
       el.removeEventListener("focusout", leave);
       el.removeEventListener("touchstart", touch);
       el.removeEventListener("wheel", touch);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [full, status]);
   function moveProjects(direction: number) {

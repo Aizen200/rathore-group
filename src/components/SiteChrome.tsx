@@ -39,16 +39,6 @@ const navItems: NavItem[] = [
     ],
   },
   {
-    key: "services",
-    label: "Services",
-    href: "/services/",
-    children: [
-      { label: "All services", href: "/services/" },
-      { label: "Our capabilities", href: "/capabilities/" },
-      ...services.map((x) => ({ label: x.nav, href: `/services/${x.slug}/` })),
-    ],
-  },
-  {
     key: "projects",
     label: "Projects",
     href: "/projects/",
@@ -56,6 +46,16 @@ const navItems: NavItem[] = [
       { label: "Ongoing projects", href: "/projects/#ongoing", count: countOf("Ongoing"), status: "Ongoing" },
       { label: "Completed projects", href: "/projects/#completed", count: countOf("Completed"), status: "Completed" },
       { label: "Government buildings", href: "/projects/buildings/", count: governmentBuildings.length },
+    ],
+  },
+  {
+    key: "services",
+    label: "Services",
+    href: "/services/",
+    children: [
+      { label: "All services", href: "/services/" },
+      { label: "Our capabilities", href: "/capabilities/" },
+      ...services.map((x) => ({ label: x.nav, href: `/services/${x.slug}/` })),
     ],
   },
   { key: "clientele", label: "Clientele", href: "/clientele/" },
@@ -75,6 +75,13 @@ function sectionOf(path: string) {
   if (path.startsWith("/investors/")) return "investors";
   return null;
 }
+/** Scroll progress (0–1) through the hero film, the same measure ScrollJourney plays it by; null when there is no hero. */
+function heroProgress(): number | null {
+  const hero = document.querySelector<HTMLElement>(".scroll-journey");
+  if (!hero) return null;
+  const distance = Math.max(1, hero.offsetHeight - window.innerHeight);
+  return Math.max(0, Math.min(1, -hero.getBoundingClientRect().top / distance));
+}
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
@@ -85,33 +92,52 @@ export function Navbar() {
   const navRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const pathname = usePathname();
-  const [active, setActive] = useState(pathname);
-  const norm = (h: string) => h.replace(/\/$/, "");
+  const isHome = pathname === "/";
+  const [homeKey, setHomeKey] = useState<string | null>(null);
+  const [filmDone, setFilmDone] = useState(true);
 
+  // Home page: the nav item that owns the section currently under the bar.
+  // Driven by scroll position (not IntersectionObserver) so it is always exact,
+  // including clearing back to nothing over the hero.
   useEffect(() => {
-    setActive(pathname);
-    if (pathname !== "/") return;
-    const sections: Record<string, string> = {
-      about: "/about/",
-      capabilities: "/capabilities/",
-      projects: "/projects/",
-      presence: "/our-presence/",
-      leadership: "/leadership/",
+    if (!isHome) return;
+    const sections: [string, string][] = [
+      [".client-marquee", "clientele"],
+      ["#at-a-glance", "about"],
+      ["#about", "about"],
+      ["#projects", "projects"],
+      ["#capabilities", "services"],
+      ["#equipment", "services"],
+      ["#presence", "about"],
+      ["#leadership", "about"],
+    ];
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      // No section arrow while the hero film is still playing.
+      const p = heroProgress();
+      if (p !== null && p < 0.999) return setHomeKey(null);
+      const line = window.innerHeight * 0.35;
+      // The film has just ended, so the first section after it (client logos) is up next.
+      let key: string | null = sections[0][1];
+      for (const [sel, k] of sections) {
+        const el = document.querySelector(sel);
+        if (el && el.getBoundingClientRect().top <= line) key = k;
+      }
+      setHomeKey(key);
     };
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) setActive(sections[e.target.id]);
-        });
-      },
-      { rootMargin: "-15% 0px -50% 0px" },
-    );
-    Object.keys(sections).forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
-    return () => observer.disconnect();
-  }, [pathname]);
+    const handle = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", handle, { passive: true });
+    window.addEventListener("resize", handle);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", handle);
+      window.removeEventListener("resize", handle);
+    };
+  }, [isHome]);
 
   // Condense after a little scroll; the bar stays pinned to the top while scrolling.
   useEffect(() => {
@@ -123,11 +149,15 @@ export function Navbar() {
       frame = 0;
       const y = window.scrollY;
       setScrolled(y > 30);
+      // With a hero film on the page the line tracks the film: it fills exactly as the
+      // scroll animation ends, then hands over to the section arrow. Elsewhere it tracks the page.
+      const p = heroProgress();
       const max = document.documentElement.scrollHeight - window.innerHeight;
       headerRef.current?.style.setProperty(
         "--hdr-progress",
-        String(max > 0 ? Math.min(y / max, 1) : 0),
+        String(p ?? (max > 0 ? Math.min(y / max, 1) : 0)),
       );
+      setFilmDone(p === null || p >= 0.999);
     };
     update();
     window.addEventListener("scroll", handle, { passive: true });
@@ -138,15 +168,29 @@ export function Navbar() {
   }, []);
 
   // Sliding gold rule follows the hovered link, falling back to the active one.
-  const activeKey = sectionOf(active.endsWith("/") ? active : `${active}/`);
+  const activeKey = isHome
+    ? homeKey
+    : sectionOf(pathname.endsWith("/") ? pathname : `${pathname}/`);
   const target = hovered ?? activeKey;
   useEffect(() => {
     const nav = navRef.current;
-    const link = target
-      ? nav?.querySelector<HTMLElement>(`[data-key="${target}"]`)
-      : null;
-    if (!nav || !link) return setPill(null);
-    setPill({ left: link.offsetLeft, width: link.offsetWidth });
+    if (!nav) return;
+    // Measure the label link itself (not the dropdown wrapper) so the rule and
+    // its diamond sit centred under the item; re-measure when fonts or layout change.
+    const measure = () => {
+      const item = target
+        ? nav.querySelector<HTMLElement>(`[data-key="${target}"] > a`)
+        : null;
+      if (!item) return setPill(null);
+      const navBox = nav.getBoundingClientRect();
+      const box = item.getBoundingClientRect();
+      setPill({ left: box.left - navBox.left, width: box.width });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(nav);
+    document.fonts?.ready.then(measure);
+    return () => ro.disconnect();
   }, [target, scrolled]);
 
   function openMenu() {
@@ -163,7 +207,7 @@ export function Navbar() {
       </a>
       <header
         ref={headerRef}
-        className={`hdr${scrolled ? " is-scrolled" : ""}`}
+        className={`hdr${scrolled ? " is-scrolled" : ""}${isHome && filmDone ? " is-film-done" : ""}`}
       >
         <div className="hdr-strip">
           <span />
@@ -264,6 +308,12 @@ export function Navbar() {
               })}
             </nav>
             <div className="hdr-actions">
+              <Link href="/contact/" className="hdr-cta">
+                <span>Enquire now</span>
+                <i>
+                  <ArrowUpRight size={16} strokeWidth={1.75} />
+                </i>
+              </Link>
               <button
                 className="hdr-burger"
                 aria-label="Open navigation"
@@ -310,7 +360,7 @@ export function Navbar() {
               onClick={closeMenu}
               style={{ animationDelay: `${0.08 + i * 0.05}s` }}
               aria-current={
-                (item.key === "home" ? active === "/" : activeKey === item.key) ? "page" : undefined
+                (item.key === "home" ? isHome : activeKey === item.key) ? "page" : undefined
               }
             >
               <span>{String(i + 1).padStart(2, "0")}</span>

@@ -226,6 +226,7 @@
   max-width: min(64vw, 1050px);
   display: flex;
   flex-direction: column;
+  contain: layout style;
 }
 .scroll-journey--files .journey-copy.journey-files-left { left: 6%; right: auto; align-items: flex-start; text-align: left; }
 .scroll-journey--files .journey-copy.journey-files-right { left: auto; right: 6%; align-items: flex-end; text-align: right; }
@@ -246,7 +247,7 @@
   margin: 0;
 }
 .scroll-journey--files .journey-copy .journey-title > span { display: block; white-space: nowrap; }
-.scroll-journey--files .journey-copy .journey-title > span:last-child { color: #c5a55a; }
+.scroll-journey--files .journey-copy .journey-title > span:last-child { color: #c5a55a; transform: none; margin-top: 0.04em; }
 .journey-files-link {
   margin-top: 22px;
   display: inline-flex;
@@ -262,17 +263,24 @@
 .journey-files-link:hover { color: #f0eee7; border-color: #f0eee7; }
 
 @media (max-width: 700px) {
+  .scroll-journey--files .journey-shade {
+    background:
+      linear-gradient(0deg, #050b14f2 0%, #050b14b3 34%, transparent 64%),
+      linear-gradient(180deg, #050b1499 0%, transparent 24%);
+  }
   .scroll-journey--files .journey-copy.journey-files,
   .scroll-journey--files .journey-copy.journey-files-left,
   .scroll-journey--files .journey-copy.journey-files-right {
     left: 6%;
     right: 6%;
-    bottom: 15svh;
+    bottom: calc(13svh + env(safe-area-inset-bottom, 0px));
     max-width: none;
     align-items: flex-start;
     text-align: left;
   }
-  .journey-files-number { font-size: 76px; }
-  .scroll-journey--files .journey-copy .journey-title { font-size: clamp(38px, 11vw, 54px); text-wrap: wrap; }
+  .journey-files-number { font-size: 72px; line-height: 0.85; margin-bottom: 12px; }
+  .scroll-journey--files .journey-copy .journey-title { font-size: clamp(36px, 10.6vw, 52px); line-height: 0.96; text-wrap: wrap; }
   .scroll-journey--files .journey-copy .journey-title > span { white-space: normal; }
+  .scroll-journey--files .journey-copy .journey-title > span:last-child { margin-top: 0.06em; }
+  .journey-files-link { margin-top: 18px; min-height: 36px; }
 }

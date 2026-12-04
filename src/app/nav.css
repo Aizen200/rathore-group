@@ -1,68 +1,19 @@
-/* ---------- Navbar polish ----------
-   Top: legible over the hero film via a soft scrim. Scrolled: a full-width navy band pinned to the top (theme.css). */
+/* ---------- Navbar ----------
+   Classic bar (base styles in theme.css): a solid navy band, gold tracked labels that turn white
+   when active, a sliding gold rule with a diamond, and the "Enquire now" button with its gold arrow block. */
 
 /* The header already shows scroll progress; hide the duplicate page-top bar. */
 .scroll-progress { display: none; }
 
-/* Scrim so links read over bright video frames */
-.hdr::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 190px;
-  background: linear-gradient(180deg, #06101ee6 0%, #06101e99 45%, transparent 100%);
-  pointer-events: none;
-  z-index: -1;
-  transition: opacity .4s;
-}
-.hdr.is-scrolled::before { opacity: 0; }
-
-.hdr-strip { color: #e9dcbc; border-color: #ffffff14; }
-.hdr-bar-wrap { border-color: #ffffff14; }
-
-/* Brand */
-.hdr-brand { border-color: #ffffff1f; }
-.hdr-brand img { filter: drop-shadow(0 2px 8px #0008); transition: width .4s var(--hdr-ease), height .4s var(--hdr-ease); }
-.hdr-brand strong {
-  background: linear-gradient(100deg, #f3e3b8 0%, #c5a55a 45%, #f3e3b8 90%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text; background-clip: text;
-  color: transparent;
-  transition: background-position .9s var(--hdr-ease);
-}
-
-/* Links */
-.hdr-nav a {
-  color: #efe6d2;
-  font-weight: 500;
-  text-shadow: 0 1px 10px #000a;
-  transition: color .3s, opacity .3s;
-}
-.hdr-nav:hover a:not(.is-lit) { opacity: .6; }
-.hdr-nav a.is-lit,
-.hdr-nav a[aria-current="page"] { color: #f6d98f; opacity: 1; }
-
-.hdr-rule {
-  bottom: 22px;
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, transparent, #f6d98f 20%, #c5a55a 80%, transparent);
-  transform-origin: center;
-}
-.hdr-rule::before { display: none; }
-
-/* Scrolled: full-width band (base styles in theme.css), not a floating card.
-   Flush to the top edge (the collapsed contact strip kept a 1px border gap) and fully opaque,
-   so no page content shows above or through the bar. */
+.hdr-strip { background: #06101e; }
+.hdr-bar-wrap { background: var(--theme-blue-deep, #0a1a30); border-color: #c5a55a40; }
 .hdr.is-scrolled .hdr-strip { display: none; }
-.hdr.is-scrolled .hdr-bar-wrap { margin: 0; background: var(--theme-blue-deep, #0a1a30); }
-.hdr.is-scrolled .hdr-rule { bottom: 14px; }
-.hdr.is-scrolled .hdr-nav a { text-shadow: none; }
-.hdr.is-scrolled .hdr-progress { height: 2px; bottom: 0; left: 0; right: 0; background: linear-gradient(90deg, #c5a55a, #f6d98f); opacity: .9; }
+.hdr.is-scrolled .hdr-bar-wrap { margin: 0; }
+.hdr.is-scrolled .hdr-progress { height: 2px; bottom: 0; background: linear-gradient(90deg, #c5a55a, #f6d98f); opacity: .9; }
 
 /* Projects dropdown: Completed / Ongoing */
 .hdr-dd { position: relative; display: flex; align-items: stretch; }
-.hdr-dd-caret { transition: transform .3s var(--hdr-ease); opacity: .8; }
+.hdr-dd-caret { margin-left: -2px; transition: transform .3s var(--hdr-ease); opacity: .8; }
 .hdr-dd:hover .hdr-dd-caret, .hdr-dd:focus-within .hdr-dd-caret { transform: rotate(180deg); }
 .hdr-dd-menu {
   position: absolute;
@@ -104,7 +55,8 @@
 .hdr-nav .hdr-dd-menu a:hover, .hdr-nav .hdr-dd-menu a:focus-visible { background: #c5a55a1f; color: #f6d98f; outline: none; }
 .hdr-nav:hover .hdr-dd-menu a { opacity: 1; }
 .hdr-nav .hdr-dd-menu a span { white-space: nowrap; }
-@media (max-width: 1280px) { .hdr-nav a { padding: 0 clamp(9px, 0.9vw, 14px); letter-spacing: .16em; } }
+@media (max-width: 1440px) { .hdr-nav a { padding: 0 clamp(9px, 0.95vw, 16px); letter-spacing: .17em; } }
+@media (max-width: 1320px) { .hdr-cta span { padding: 0 14px 0 16px; letter-spacing: .16em; } }
 
 /* Mobile menu: status links under Projects */
 .hdr-menu-sub {
@@ -123,5 +75,9 @@
 .hdr-menu-sub { border-bottom: 1px solid #c5a55a26; padding-top: 4px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .hdr-brand img, .hdr-brand strong { transition: none; }
+  .hdr-brand img { transition: none; }
 }
+
+/* Home: the gold line fills with the hero film, then fades out as the section arrow takes over. */
+.hdr-progress { transition: opacity .45s; }
+.hdr.is-scrolled.is-film-done .hdr-progress { opacity: 0; }

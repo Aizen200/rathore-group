@@ -26,11 +26,15 @@ export default function Motion() {
     });
     let bar = document.querySelector<HTMLElement>(".scroll-progress");
     if (!bar) { bar = document.createElement("div"); bar.className = "scroll-progress"; document.body.appendChild(bar); }
+    let barShown = getComputedStyle(bar).display !== "none";
+    let activeBtn: HTMLElement | null = null;
     const onPointer = (e: PointerEvent) => {
-      const btn = (e.target as Element | null)?.closest?.<HTMLElement>(".button, .hdr-cta");
-      document.querySelectorAll<HTMLElement>(".button, .hdr-cta").forEach(b => {
-        if (b !== btn) { b.style.removeProperty("--mx"); b.style.removeProperty("--my"); }
-      });
+      const btn = (e.target as Element | null)?.closest?.<HTMLElement>(".button, .hdr-cta") ?? null;
+      if (activeBtn && activeBtn !== btn) {
+        activeBtn.style.removeProperty("--mx");
+        activeBtn.style.removeProperty("--my");
+      }
+      activeBtn = btn;
       if (!btn) return;
       const r = btn.getBoundingClientRect();
       btn.style.setProperty("--mx", `${(e.clientX - r.left - r.width / 2) * 0.25}px`);
@@ -39,8 +43,10 @@ export default function Motion() {
     addEventListener("pointermove", onPointer, { passive: true });
     function update() {
       frame = 0;
-      const max = document.documentElement.scrollHeight - innerHeight;
-      bar!.style.setProperty("--page-progress", String(max > 0 ? scrollY / max : 0));
+      if (barShown) {
+        const max = document.documentElement.scrollHeight - innerHeight;
+        bar!.style.setProperty("--page-progress", String(max > 0 ? scrollY / max : 0));
+      }
       for (const section of visibleSections) {
         const rect = section.getBoundingClientRect();
         const progress = Math.max(0, Math.min(1, (innerHeight - rect.top) / (innerHeight + rect.height)));
@@ -48,6 +54,7 @@ export default function Motion() {
       }
     }
     function schedule() { if (!frame) frame = requestAnimationFrame(update); }
+    const onResize = () => { barShown = getComputedStyle(bar!).display !== "none"; schedule(); };
     function register() {
       const journey = document.querySelector(".scroll-journey");
       if (journey && !registered.has(journey)) {
@@ -81,24 +88,36 @@ export default function Motion() {
     }
     register();
     document.body.classList.add("motion-enabled");
-    const mutations = new MutationObserver(() => {
-      for (const element of revealTargets) {
-        if (element.isConnected) continue;
-        observer.unobserve(element);
-        revealTargets.delete(element);
-        registered.delete(element);
-      }
-      register();
+    let registerFrame = 0;
+    const mutations = new MutationObserver((records) => {
+      const hasRelevantMutation = records.some(r => {
+        if ((r.target as Element).closest?.(".scroll-journey")) return false;
+        for (const n of r.addedNodes) if (n.nodeType === 1) return true;
+        for (const n of r.removedNodes) if (n.nodeType === 1) return true;
+        return false;
+      });
+      if (!hasRelevantMutation || registerFrame) return;
+      registerFrame = requestAnimationFrame(() => {
+        registerFrame = 0;
+        for (const element of revealTargets) {
+          if (element.isConnected) continue;
+          observer.unobserve(element);
+          revealTargets.delete(element);
+          registered.delete(element);
+        }
+        register();
+      });
     });
     mutations.observe(document.querySelector("main")!, { childList: true, subtree: true });
     addEventListener("scroll", schedule, { passive: true });
-    addEventListener("resize", schedule, { passive: true });
+    addEventListener("resize", onResize, { passive: true });
     const reduce = () => { if (preference.matches) document.body.classList.remove("motion-enabled"); };
     preference.addEventListener("change", reduce);
     return () => {
       observer.disconnect(); sectionObserver.disconnect(); mutations.disconnect();
       cancelAnimationFrame(frame);
-      removeEventListener("scroll", schedule); removeEventListener("resize", schedule);
+      cancelAnimationFrame(registerFrame);
+      removeEventListener("scroll", schedule); removeEventListener("resize", onResize);
       removeEventListener("pointermove", onPointer);
       preference.removeEventListener("change", reduce);
       document.body.classList.remove("motion-enabled");

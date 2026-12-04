@@ -1,47 +1,23 @@
 {
-  "kind": "Real drone footage, edited into one film",
-  "title": "Hero film: five real shots, one per headline",
-  "provider": "Pexels (free licence, no attribution required)",
-  "builtWith": "qa/sequence/build-real-hero.mjs, then qa/sequence/encode-video.mjs",
-  "shots": [
-    {
-      "chapter": "Where vision becomes legacy",
-      "pexelsId": 13228549,
-      "url": "https://www.pexels.com/video/drone-view-over-farm-fields-at-sunrise-13228549/",
-      "shows": "Sunrise over farmland"
-    },
-    {
-      "chapter": "Distance. Redefined.",
-      "pexelsId": 20230822,
-      "url": "https://www.pexels.com/video/an-aerial-view-of-a-highway-with-cars-driving-on-it-20230822/",
-      "shows": "Indian four-lane highway at golden hour"
-    },
-    {
-      "chapter": "Built with purpose",
-      "pexelsId": 32746770,
-      "url": "https://www.pexels.com/video/aerial-view-of-construction-site-with-roadwork-32746770/",
-      "shows": "Road construction from above (vertical source, centre crop)"
-    },
-    {
-      "chapter": "Progress. With responsibility.",
-      "pexelsId": 8177425,
-      "url": "https://www.pexels.com/video/drone-flying-above-a-highway-8177425/",
-      "shows": "Highway through wooded hills"
-    },
-    {
-      "chapter": "Building a legacy. Engineering the future.",
-      "pexelsId": 20123298,
-      "url": "https://www.pexels.com/video/an-aerial-view-of-a-highway-and-city-20123298/",
-      "shows": "City expressway and new towers"
-    }
+  "kind": "AI-generated road construction video",
+  "title": "hero section 3",
+  "provider": "Supplied by the site owner (AI-generated)",
+  "originalFile": "hero section 3.mp4",
+  "originalDimensions": [
+    1920,
+    1080
   ],
-  "audio": "None: the hero video is muted and has no audio track.",
-  "usage": "Illustrative stock footage; does not depict a Rathore Group project.",
+  "durationSeconds": 10,
+  "audio": "None: the audio track is removed at encoding (-an); the hero video is muted and has no sound.",
+  "usage": "Illustrative cinematic homepage background; does not depict a Rathore Group project.",
   "extraction": {
+    "method": "qa/sequence/encode-video.mjs: H.264 with every frame a keyframe (-g 1, no B-frames) so scroll seeking is instant; audio removed",
     "frames": 240,
     "fps": 24,
-    "edit": "each shot sped up 2-3x, 14-frame dissolves, one colour grade, vignette; grain is a CSS overlay",
-    "desktop": "1920x1080, all keyframes, CRF 26",
-    "mobile": "centre 9:16 crop, 1080x1920, all keyframes, CRF 27"
-  }
+    "desktop": "1920×1080, CRF 22",
+    "mobile": "centre 9:16 crop, 1080×1920, CRF 25",
+    "posters": "first frame as WebP for each"
+  },
+  "sourceFrameRate": 24,
+  "sourceFrames": 240
 }

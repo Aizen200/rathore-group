@@ -1,7 +1,7 @@
 {
   "fps": 24,
   "frames": 240,
-  "version": "886858d51383",
+  "version": "fb88fad52fee",
   "desktop": {
     "src": "/film-video/desktop.mp4",
     "poster": "/film-video/poster-desktop.webp",
@@ -11,8 +11,7 @@
   "mobile": {
     "src": "/film-video/mobile.mp4",
     "poster": "/film-video/poster-mobile.webp",
-    "width": 720,
-    "height": 1280,
-    "frames": 240
+    "width": 1080,
+    "height": 1920
   }
 }
