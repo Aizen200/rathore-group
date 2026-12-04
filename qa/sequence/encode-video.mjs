@@ -1,9 +1,8 @@
 // Encodes the hero source video into the scroll-scrub videos the homepage plays.
 // Usage: node qa/sequence/encode-video.mjs /absolute/path/to/video.mp4   (ffmpeg on PATH or FFMPEG=…)
 //
-// Every frame is a keyframe (-g 1, no B-frames), so the browser can jump straight to any frame
-// with the hardware decoder (~6ms) as the scroll moves, instead of decoding from the previous
-// keyframe. The audio track is dropped (-an): the hero never plays sound. Writes
+// A keyframe every 6 frames (-g 6, no B-frames): the browser decodes at most five frames to reach
+// any frame, which measured the same seek time (~6ms) as all-keyframe files about a third larger. The audio track is dropped (-an): the hero never plays sound. Writes
 // public/film-video/{desktop,mobile}.mp4, a first-frame poster for each, and
 // src/data/hero-video.json (with a cache-busting version).
 import { spawnSync } from "node:child_process";
@@ -35,7 +34,7 @@ const hash = createHash("sha256");
 for (const [name, v] of Object.entries(variants)) {
   const file = path.join(outDir, `${name}.mp4`);
   run(["-i", source, "-an", "-vf", v.filter, "-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p",
-    "-preset", "slow", "-crf", String(v.crf), "-g", "1", "-keyint_min", "1", "-sc_threshold", "0", "-bf", "0",
+    "-preset", "slow", "-crf", String(v.crf), "-g", "6", "-keyint_min", "6", "-sc_threshold", "0", "-bf", "0",
     "-movflags", "+faststart", file]);
   // Count frames by decoding to raw grey pixels (also proves the file decodes end to end).
   const frames = run(["-i", file, "-vf", "scale=8:8", "-f", "rawvideo", "-pix_fmt", "gray", "pipe:1"]).length / 64;
@@ -47,7 +46,7 @@ for (const [name, v] of Object.entries(variants)) {
   const bytes = await readFile(file);
   hash.update(bytes);
   manifest[name] = { src: `/film-video/${name}.mp4`, poster: `/film-video/poster-${name}.webp`, width: v.width, height: v.height };
-  console.log(`${name}: ${frames} all-keyframe frames, ${(bytes.length / 2 ** 20).toFixed(1)} MiB, no audio`);
+  console.log(`${name}: ${frames} frames, ${(bytes.length / 2 ** 20).toFixed(1)} MiB, no audio`);
 }
 manifest.version = hash.digest("hex").slice(0, 12);
 await writeFile(path.resolve("src/data/hero-video.json"), JSON.stringify(manifest, null, 2) + "\n");

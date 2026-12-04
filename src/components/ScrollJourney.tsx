@@ -222,8 +222,8 @@ export default function ScrollJourney() {
     };
   }, []);
 
-  // Film hero: the scroll position scrubs an all-keyframe video (qa/sequence/encode-video.mjs).
-  // Every frame is a keyframe, so the browser's hardware decoder lands on any frame in a few
+  // Film hero: the scroll position scrubs a short-GOP video (qa/sequence/encode-video.mjs).
+  // A keyframe every 6 frames, so the browser's hardware decoder lands on any frame in a few
   // milliseconds; nothing is decoded in JavaScript, which is what made fast scrolling lag.
   useEffect(() => {
     if (HERO_MODE !== "film") return;
@@ -295,15 +295,37 @@ export default function ScrollJourney() {
     const onError = () => status("error");
     // The video must never play on its own; the scroll is its only clock.
     const onPlay = () => video.pause();
-    // iOS only buffers media after a user gesture: nudge it on the first touch.
+    // iOS only buffers media after a user gesture: nudge it on touch until the film is ready.
     const onTouch = () => {
-      if (!ready) video.play().then(() => video.pause(), () => {});
+      if (ready) removeEventListener("touchstart", onTouch);
+      else if (video.src) video.play().then(() => video.pause(), () => {});
     };
+    // The whole film is downloaded once and scrubbed from memory. Pointing the video at the URL
+    // made every seek past the buffered part abort and restart the download, so scrolling during
+    // the download stalled the film and it never finished buffering.
+    let blobUrl = "";
+    function loadFilm() {
+      fetch(`${source.src}?v=${heroVideo.version}`)
+        .then(response => {
+          if (!response.ok) throw new Error(String(response.status));
+          return response.blob();
+        })
+        .then(blob => {
+          if (destroyed) return;
+          if (blobUrl) URL.revokeObjectURL(blobUrl);
+          blobUrl = URL.createObjectURL(blob);
+          video!.src = blobUrl;
+          video!.load();
+        })
+        .catch(() => {
+          if (!destroyed) status("error");
+        });
+    }
     video.addEventListener("seeked", onSeeked);
     video.addEventListener("loadeddata", onReady);
     video.addEventListener("error", onError);
     video.addEventListener("play", onPlay);
-    addEventListener("touchstart", onTouch, { passive: true, once: true });
+    addEventListener("touchstart", onTouch, { passive: true });
 
     function update(now = performance.now()) {
       frameRequest = 0;
@@ -361,12 +383,11 @@ export default function ScrollJourney() {
     retry.current = () => {
       ready = false;
       status("ready");
-      video.load();
+      loadFilm();
     };
     addEventListener("scroll", scroll, { passive: true });
     addEventListener("resize", onResize, { passive: true });
-    video.src = `${source.src}?v=${heroVideo.version}`;
-    video.load();
+    loadFilm();
     update();
     return () => {
       destroyed = true;
@@ -380,6 +401,7 @@ export default function ScrollJourney() {
       video.removeEventListener("play", onPlay);
       video.removeAttribute("src");
       video.load();
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
       retry.current = () => {};
     };
   }, []);
